@@ -415,7 +415,7 @@ function genAI(){
     +'"remedial":{"kegiatan":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ..."],"kunci":"A"}]},'
     +'"pengayaan":{"kegiatan":"...","soal":[{"tanya":"...","kunci":"..."}]}}';
 
-  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(db.cfg.key),{
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(db.cfg.key),{
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})
   }).then(function(r){return r.json()}).then(function(d){
