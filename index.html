@@ -28,7 +28,7 @@ button.d{background:#fff;color:var(--wr);border:1px solid var(--wr)}
 .pills{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}.pills[hidden]{display:none}
 .pills button{border:1px solid var(--ln);background:#fff;color:var(--pr);border-radius:99px;padding:.35rem .85rem;font:inherit;font-size:.82rem;cursor:pointer}
 .pills button.on{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
-.doc-wrap{--doc-ac:#EA580C;background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:1.8rem 2rem;box-shadow:0 6px 24px rgba(15,23,42,.06);min-height:700px}
+.doc-wrap{--doc-ac:#EA580C;background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:10mm 15mm 12mm 15mm;font-size:10.5pt;line-height:1.4;box-shadow:0 6px 24px rgba(15,23,42,.06);min-height:700px}
 .doc-wrap[contenteditable="true"]{outline:2px dashed var(--pr);outline-offset:4px}
 .kop-top{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;border-bottom:3px double #0F172A;padding-bottom:8px;margin-bottom:14px}
 .kop-top img{height:68px;width:auto;max-width:78px;object-fit:contain;flex:none}
@@ -240,9 +240,9 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
               <option value="landscape">Lanskap</option>
             </select>
           </label>
-          <label class="f">Margin Atas (mm)<input id="pMt" type="number" value="20" onchange="savePrn()"></label>
-          <label class="f">Margin Bawah (mm)<input id="pMb" type="number" value="15" onchange="savePrn()"></label>
-          <label class="f">Margin Kiri (mm)<input id="pMl" type="number" value="18" onchange="savePrn()"></label>
+          <label class="f">Margin Atas (mm)<input id="pMt" type="number" value="10" onchange="savePrn()"></label>
+          <label class="f">Margin Bawah (mm)<input id="pMb" type="number" value="12" onchange="savePrn()"></label>
+          <label class="f">Margin Kiri (mm)<input id="pMl" type="number" value="15" onchange="savePrn()"></label>
           <label class="f">Margin Kanan (mm)<input id="pMr" type="number" value="15" onchange="savePrn()"></label>
         </div>
       </div>
@@ -313,7 +313,7 @@ var K='modulajar.v1';
 var DIMS=['Keimanan & Ketakwaan','Kewargaan','Penalaran Kritis','Kreativitas','Kolaborasi','Kemandirian','Kesehatan','Komunikasi'];
 var DEF={
   cfg:{k1:'PEMERINTAH PROVINSI BANTEN',k2:'DINAS PENDIDIKAN DAN KEBUDAYAAN',sek:'SMA NEGERI 6 PANDEGLANG',al:'',kota:'Pandeglang',guru:'Daud Akbar, M.Pd',nipg:'199310022025211024',kep:'H. Nursalim, S.Pd., M.A',nipk:'19720821 199903 1 003',logoProv:'',logo:'',key:''},
-  prn:{sz:'F4',or:'portrait',mt:20,mb:15,ml:18,mr:15,font:"Calibri, 'Segoe UI', sans-serif",clr:'#EA580C'},
+  prn:{sz:'F4',or:'portrait',mt:10,mb:12,ml:15,mr:15,font:"Calibri, 'Segoe UI', sans-serif",clr:'#EA580C'},
   hist:[],
   cur:null
 };
@@ -372,11 +372,22 @@ function paperDims(){
 }
 function drawGuides(){
   var d=el('#doc'),g=el('#pageGuides');if(!d||!g)return;
-  var dm=paperDims(),pxPerMm=3.7795,pageH=dm.ph*pxPerMm,total=d.scrollHeight,html='',pg=1;
-  for(var y=pageH;y<total-24;y+=pageH){
-    html+='<div class="pg-line" style="top:'+Math.round(y)+'px"><span>Batas Kertas '+esc(db.prn.sz)+' · Hal '+pg+' → '+(pg+1)+'</span></div>';
-    pg++;
-  }
+  var dm=paperDims(),pxPerMm=3.7795,pageH=dm.ph*pxPerMm,padTop=(db.prn.mt||0)*pxPerMm,padBot=(db.prn.mb||0)*pxPerMm;
+  var brks=Array.from(d.querySelectorAll('.pb-brk')).map(function(b){return b.offsetTop});
+  brks.push(d.scrollHeight-padBot);
+  var html='',pg=1,segStart=padTop;
+  brks.forEach(function(segEnd,idx){
+    var y=segStart+pageH;
+    while(y<segEnd-20){
+      html+='<div class="pg-line" style="top:'+Math.round(y)+'px"><span>Batas Kertas '+esc(db.prn.sz)+' · Hal '+pg+' → '+(pg+1)+'</span></div>';
+      pg++;
+      y+=pageH;
+    }
+    if(idx<brks.length-1){
+      pg++;
+      segStart=segEnd;
+    }
+  });
   g.innerHTML=html;
 }
 function applyStyle(){
