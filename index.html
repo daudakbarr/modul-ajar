@@ -152,10 +152,12 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         </div>
 
         <div style="font-size:.82rem;font-weight:700;color:#1E3A8A;margin-bottom:.35rem">B. Asesmen Proses (Observasi)</div>
-        <label class="chk" style="margin-bottom:.7rem">
-          <input type="checkbox" id="fKelompok" checked>
-          Sertakan Penilaian Kelompok / LKPD &amp; Antar Teman
-        </label>
+        <div class="chk-grid" style="grid-template-columns:1fr;margin-bottom:.7rem">
+          <label class="chk"><input type="checkbox" id="fObsDim" checked>Observasi Sikap / Dimensi Profil Lulusan (Individu)</label>
+          <label class="chk"><input type="checkbox" id="fKelompok" checked>Penilaian Kelompok / LKPD</label>
+          <label class="chk"><input type="checkbox" id="fAntar" checked>Penilaian Antar Teman</label>
+          <label class="chk"><input type="checkbox" id="fPres">Penilaian Presentasi / Unjuk Kerja</label>
+        </div>
 
         <div style="font-size:.82rem;font-weight:700;color:#1E3A8A;margin-bottom:.35rem">C. Asesmen Akhir (Tes Formatif)</div>
         <div class="fg" style="margin-bottom:.7rem">
@@ -403,7 +405,7 @@ function dlWord(){
 function genOffline(){
   var mat=el('#fMateri').value.trim()||'Materi Pembelajaran';
   var mapel=el('#fMapel').value,kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
-  var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),kel=el('#fKelompok').checked;
+  var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
@@ -414,7 +416,7 @@ function genOffline(){
   var diagSoal=jd=='Tanya Jawab Lisan'?[]:mkSoal(nd,'Soal diagnostik prasyarat',jd);
   var mkUraian=function(n){var a=[];for(var i=1;i<=n;i++)a.push({tanya:'Soal analisis '+i+' penerapan '+mat+' dalam konteks nyata.',kunci:'Kunci jawaban soal '+i+' (sesuaikan).'});return a};
   var m={
-    mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,waktu:waktu,model:model,kelompok:kel,
+    mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,waktu:waktu,model:model,obsDim:obsDim,kelompok:kel,antar:antar,pres:pres,
     identitas_murid:{pengetahuan_awal:'Murid telah mengenal konsep prasyarat sebelum mempelajari '+mat+'.',minat:'Murid tertarik pada pembelajaran interaktif, visual, dan pemecahan masalah nyata.',latar_belakang:'Kesiapan belajar murid beragam sehingga memerlukan pendampingan bertahap.',kebutuhan_belajar:'Murid memerlukan pengalaman mengamati, mencoba, berdiskusi, dan menyimpulkan melalui '+model+'.'},
     identitas_materi:{konseptual:'Memahami konsep inti dan prinsip dasar pada '+mat+'.',prosedural:'Menerapkan langkah-langkah penyelesaian masalah terkait '+mat+'.',nilai_karakter:'Ketelitian, bernalar kritis, kerja sama, dan tanggung jawab.',relevansi:'Konsep '+mat+' berkaitan erat dengan fenomena dan teknologi dalam kehidupan sehari-hari.',kesulitan:'Sedang–tinggi; memerlukan pemahaman konsep sekaligus keterampilan analisis.',struktur:['Pengantar konsep '+mat,'Prinsip dan aturan utama '+mat,'Penerapan '+mat+' pada masalah kontekstual']},
     dimensi:dims.map(function(d){return{nama:d,keterkaitan:'Murid melatih '+d+' selama eksplorasi, diskusi, dan penyusunan kesimpulan '+mat+'.',sub_elemen:'Pengembangan '+d,indikator:['Aktif mengamati dan menanya','Mengolah informasi dengan tepat','Menyimpulkan hasil pembelajaran']}}),
@@ -517,7 +519,7 @@ function genAI(){
   if(!mat){toast('Isi Materi Pokok terlebih dahulu');return}
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API');setTab('set');return}
   var mapel=el('#fMapel').value,kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
-  var tp=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),kel=el('#fKelompok').checked;
+  var tp=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
@@ -555,7 +557,7 @@ function genAI(){
     if(!raw)throw new Error((d&&d.error&&d.error.message)||'Respons kosong');
     raw=raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
     var m=JSON.parse(raw);
-    m.mapel=mapel;m.kelas=kelas;m.fase=fase;m.smt=smt;m.materi=mat;m.waktu=waktu;m.model=model;m.kelompok=kel;
+    m.mapel=mapel;m.kelas=kelas;m.fase=fase;m.smt=smt;m.materi=mat;m.waktu=waktu;m.model=model;m.obsDim=obsDim;m.kelompok=kel;m.antar=antar;m.pres=pres;
     db.cur=m;
     db.hist.unshift({id:Date.now(),judul:mat+' ('+mapel+' · '+kelas+' Fase '+fase+')',tgl:new Date().toLocaleDateString('id-ID'),data:m});
     if(db.hist.length>20)db.hist=db.hist.slice(0,20);
@@ -574,7 +576,7 @@ function renderDoc(m){
   var ttdGuru='<div class="ttd"><div></div><div>'+esc(c.kota)+', '+dt+'<br>Guru Mata Pelajaran<div class="ttd-sp"></div><b>'+esc(c.guru)+'</b><br>NIP. '+esc(c.nipg)+'</div></div>';
   var ttdSah='<div class="ttd"><div>Mengesahkan,<br>Kepala Sekolah<div class="ttd-sp"></div><b>'+esc(c.kep)+'</b><br>NIP. '+esc(c.nipk)+'</div><div>'+esc(c.kota)+', '+dt+'<br>Guru Mata Pelajaran<div class="ttd-sp"></div><b>'+esc(c.guru)+'</b><br>NIP. '+esc(c.nipg)+'</div></div>';
 
-  var rubDim=(m.dimensi||[]).map(function(d){
+  var rubDim=(m.obsDim!==false)?(m.dimensi||[]).map(function(d){
     return'<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">RUBRIK PENILAIAN DIMENSI PROFIL LULUSAN</div>'
       +'<table class="id-tbl"><tr><td>Dimensi</td><td>:</td><td>'+esc(d.nama)+'</td></tr><tr><td>Sub-Elemen</td><td>:</td><td>'+esc(d.sub_elemen||'-')+'</td></tr><tr><td>Konteks</td><td>:</td><td>Pembelajaran '+esc(m.materi)+' ('+esc(m.model)+')</td></tr></table>'
       +'<table class="rt"><tr><th style="width:24%">Tingkat Perkembangan</th><th>Deskripsi</th></tr>'
@@ -584,7 +586,7 @@ function renderDoc(m){
       +'<tr><td><b>Sangat Mahir (SB)</b></td><td>Murid mengevaluasi dan menyimpulkan permasalahan kompleks '+esc(m.materi)+' dengan alasan logis dan bukti kuat.</td></tr></table>'
       +'<div class="sub-h">Indikator yang Diamati</div>'+ul(d.indikator)
       +'<div class="sub-h">Lembar Observasi Guru</div><table class="rt"><tr><th style="width:36px">No.</th><th>Nama Murid</th><th style="width:52px">BB (1)</th><th style="width:52px">MB (2)</th><th style="width:58px">BSH (3)</th><th style="width:52px">SB (4)</th><th>Catatan Guru</th></tr>'+[1,2,3,4,5].map(function(n){return'<tr><td>'+n+'</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'}).join('')+'</table></div>';
-  }).join('');
+  }).join(''):'';
 
   var rubKel=m.kelompok?('<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">RUBRIK PENILAIAN KELOMPOK / LKPD</div>'
     +'<table class="id-tbl"><tr><td>Materi</td><td>:</td><td>'+esc(m.materi)+'</td></tr><tr><td>Teknik</td><td>:</td><td>Penilaian produk dan proses kelompok</td></tr></table>'
@@ -596,8 +598,9 @@ function renderDoc(m){
     +'<tr><td>5</td><td><b>Kesimpulan</b></td><td>Lengkap, tepat, sesuai eksplorasi</td><td>Tepat namun belum lengkap</td><td>Kurang sesuai pengamatan</td><td>Belum mampu menyimpulkan</td></tr>'
     +'<tr><td>6</td><td><b>Kerja Sama</b></td><td>Semua anggota aktif berkontribusi</td><td>Sebagian besar anggota aktif</td><td>Hanya beberapa yang aktif</td><td>Kurang menunjukkan kerja sama</td></tr></table>'
     +'<p style="font-size:.85rem"><b>Skor Maksimal = 24</b> · <b>Nilai = (Skor / 24) × 100</b> (86–100 Sangat Baik, 76–85 Baik, 66–75 Cukup, ≤65 Perlu Bimbingan)</p>'
-    +'<div class="sub-h">Lembar Rekap Penilaian Kelompok/LKPD</div><table class="rt"><tr><th>No</th><th>Nama Kelompok</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>Jumlah</th><th>Nilai</th></tr>'+[1,2,3,4,5,6].map(function(n){return'<tr><td>'+n+'</td><td>Kelompok '+n+'</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'}).join('')+'</table>'+ttdGuru+'</div>'
-    +'<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">RUBRIK PENILAIAN ANTAR TEMAN</div>'
+    +'<div class="sub-h">Lembar Rekap Penilaian Kelompok/LKPD</div><table class="rt"><tr><th>No</th><th>Nama Kelompok</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>Jumlah</th><th>Nilai</th></tr>'+[1,2,3,4,5,6].map(function(n){return'<tr><td>'+n+'</td><td>Kelompok '+n+'</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'}).join('')+'</table>'+ttdGuru+'</div>'):'';
+  var showAntar=(m.antar!==undefined)?m.antar:m.kelompok;
+  var rubAntar=showAntar?('<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">RUBRIK PENILAIAN ANTAR TEMAN</div>'
     +'<table class="rt"><tr><th>No</th><th>Aspek yang Dinilai</th><th>4 – Sangat Baik</th><th>3 – Baik</th><th>2 – Cukup</th><th>1 – Perlu Bimbingan</th></tr>'
     +'<tr><td>1</td><td>Partisipasi</td><td>Selalu aktif mengikuti kegiatan</td><td>Aktif di sebagian besar kegiatan</td><td>Sesekali terlibat</td><td>Hampir tidak terlibat</td></tr>'
     +'<tr><td>2</td><td>Tanggung jawab</td><td>Menyelesaikan tugas tepat waktu</td><td>Selesai dengan sedikit arahan</td><td>Sering perlu diarahkan</td><td>Tidak menyelesaikan tugas</td></tr>'
@@ -607,6 +610,14 @@ function renderDoc(m){
     +'<tr><td>6</td><td>Membantu teman</td><td>Aktif membantu yang kesulitan</td><td>Membantu bila diperlukan</td><td>Sesekali membantu</td><td>Tidak membantu</td></tr></table>'
     +'<div class="sub-h">Format Lembar Penilaian Antar Teman</div><p style="font-size:.85rem">Nama Penilai: ................................ · Kelompok: ................ · Teman Dinilai: ................................</p>'
     +'<table class="rt"><tr><th>No</th><th>Aspek</th><th style="width:90px">Skor (1–4)</th></tr><tr><td>1</td><td>Partisipasi</td><td></td></tr><tr><td>2</td><td>Tanggung jawab</td><td></td></tr><tr><td>3</td><td>Kerja sama</td><td></td></tr><tr><td>4</td><td>Menghargai pendapat</td><td></td></tr><tr><td>5</td><td>Kontribusi terhadap LKPD</td><td></td></tr><tr><td>6</td><td>Membantu teman</td><td></td></tr><tr><td colspan="2"><b>Jumlah Skor / Nilai = (Skor / 24) × 100</b></td><td></td></tr></table>'+ttdGuru+'</div>'):'';
+  var rubPres=m.pres?('<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">RUBRIK PENILAIAN PRESENTASI / UNJUK KERJA</div>'
+    +'<table class="rt"><tr><th>No</th><th>Aspek yang Dinilai</th><th>4 – Sangat Baik</th><th>3 – Baik</th><th>2 – Cukup</th><th>1 – Perlu Bimbingan</th></tr>'
+    +'<tr><td>1</td><td><b>Penguasaan Materi</b></td><td>Menjelaskan konsep dengan sangat tepat</td><td>Menjelaskan sebagian besar tepat</td><td>Masih ada kekeliruan konsep</td><td>Belum menguasai materi</td></tr>'
+    +'<tr><td>2</td><td><b>Kejelasan Penyampaian</b></td><td>Runtut, lantang, mudah dipahami</td><td>Cukup runtut dan jelas</td><td>Kurang runtut</td><td>Tidak jelas/terbata-bata</td></tr>'
+    +'<tr><td>3</td><td><b>Kemampuan Menanggapi</b></td><td>Menjawab pertanyaan dengan argumen logis</td><td>Menjawab cukup baik</td><td>Jawaban kurang tepat</td><td>Belum mampu menanggapi</td></tr>'
+    +'<tr><td>4</td><td><b>Sikap &amp; Kepercayaan Diri</b></td><td>Sangat percaya diri dan santun</td><td>Cukup percaya diri</td><td>Tampak ragu-ragu</td><td>Pasif saat presentasi</td></tr></table>'
+    +'<p style="font-size:.85rem"><b>Nilai = (Skor / 16) × 100</b></p>'
+    +'<table class="rt"><tr><th>No</th><th>Nama / Kelompok</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Skor</th><th>Nilai</th></tr>'+[1,2,3,4,5,6].map(function(n){return'<tr><td>'+n+'</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'}).join('')+'</table>'+ttdGuru+'</div>'):'';
 
   var sd=(m.asesmen&&m.asesmen.awal&&m.asesmen.awal.soal)||[];
   var sf=(m.asesmen&&m.asesmen.akhir&&m.asesmen.akhir.soal)||[];
@@ -651,7 +662,7 @@ function renderDoc(m){
     +'<div class="sub-h">2. Kegiatan Inti</div><div style="margin-left:.6rem"><b>a. Memahami</b>'+ul(m.pengalaman.memahami)+'<b>b. Mengaplikasi</b>'+ul(m.pengalaman.mengaplikasi)+'<b>c. Merefleksi</b>'+ul(m.pengalaman.merefleksi)+'</div>'
     +'<div class="sub-h">3. Kegiatan Penutup (Berkesadaran)</div>'+li(m.pengalaman.penutup)
     +'<div class="sec-h">E. ASESMEN PEMBELAJARAN</div><table class="rt"><tr><th style="width:22%">Jenis Asesmen</th><th style="width:26%">Bentuk</th><th>Deskripsi</th></tr><tr><td><b>Asesmen Awal</b></td><td>'+esc(m.asesmen.awal.bentuk)+'</td><td>'+esc(m.asesmen.awal.deskripsi)+'</td></tr><tr><td><b>Asesmen Proses</b></td><td>'+esc(m.asesmen.proses.bentuk)+'</td><td>'+esc(m.asesmen.proses.deskripsi)+'</td></tr><tr><td><b>Asesmen Akhir</b></td><td>'+esc(m.asesmen.akhir.bentuk)+'</td><td>'+esc(m.asesmen.akhir.deskripsi)+'</td></tr></table>'
-    +ttdSah+rubDim+rubKel+soalFormHtml+remPengHtml;
+    +ttdSah+rubDim+rubKel+rubAntar+rubPres+soalFormHtml+remPengHtml;
 }
 
 function updLkpdBar(){
