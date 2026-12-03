@@ -178,7 +178,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 
       <div class="card">
         <h2>2. Model &amp; Metode Pembelajaran</h2>
-        <label class="f">Model / Metode Pembelajaran
+        <label class="f">Model Pembelajaran
           <select id="fModel">
             <option value="Problem Based Learning (PBL)">Problem-Based Learning (PBL)</option>
             <option value="Project Based Learning (PjBL)">Project-Based Learning (PjBL)</option>
@@ -192,6 +192,13 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
             <option value="Jigsaw">Jigsaw (Tim Ahli &amp; Presentasi)</option>
             <option value="Group to Group Exchange (GGE)">Group to Group Exchange (GGE · Pertukaran Presentasi Kelompok)</option>
             <option value="Direct Instruction &amp; Latihan Mandiri">Pembelajaran Langsung &amp; Latihan Mandiri</option>
+          </select>
+        </label>
+        <br>
+        <label class="f">Metode Pembelajaran
+          <select id="fMetode">
+            <option value="Kooperatif (Berkelompok)">Kooperatif (Berkelompok)</option>
+            <option value="Eksplorasi Mandiri (Tidak Berkelompok)">Eksplorasi Mandiri (Tidak Berkelompok)</option>
           </select>
         </label>
         <br>
@@ -600,6 +607,7 @@ function fillFormFromMod(m){
     var idx=opts.findIndex(function(o){return o.value==m.model||o.text==m.model});
     if(idx>=0)el('#fModel').selectedIndex=idx;
   }
+  if(m.metode)el('#fMetode').value=m.metode;else el('#fMetode').selectedIndex=0;
   el('#fDesc').value=m.desc||'';
   var dnames=arr(m.dimensi).map(function(d){return String(d&&d.nama?d.nama:d).toLowerCase()});
   document.querySelectorAll('input[name="dim"]').forEach(function(c){
@@ -647,7 +655,7 @@ function newModule(){
   el('#fNamaFile').value='';el('#fMapel').value='';el('#fKelas').value='';el('#fFase').value='';
   el('#fSmt').value='1 (Ganjil)';el('#fJP').value='';el('#fMnt').value='';
   el('#fMateri').value='';el('#fTP').value='';el('#fDesc').value='';
-  el('#fModel').selectedIndex=0;
+  el('#fModel').selectedIndex=0;el('#fMetode').selectedIndex=0;
   el('#fJenisDiag').value='Pilihan Ganda';el('#fNDiag').value=3;
   el('#fObsDim').checked=false;el('#fKelompok').checked=false;el('#fAntar').checked=false;el('#fPres').checked=false;
   el('#fJenisForm').value='Pilihan Ganda';el('#fNForm').value=5;el('#fOpsiPG').value=5;
@@ -717,7 +725,7 @@ function genOffline(){
   var mat=el('#fMateri').value.trim()||'Materi Pembelajaran';
   var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
   var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
-  var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
+  var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
@@ -740,18 +748,45 @@ function genOffline(){
     'Group to Group Exchange (GGE)':['Pembagian sub-topik '+mat+' yang berbeda ke tiap kelompok untuk dikaji dan didiskusikan secara mendalam.','Pertukaran antar kelompok (Group to Group Exchange): perwakilan atau anggota kelompok berpindah/bertukar posisi untuk mempresentasikan hasil topik kelompoknya dan menanggapi pertanyaan kelompok lain.','Diskusi pleno kelas untuk menyelaraskan seluruh sub-topik '+mat+', penguatan konsep oleh guru, dan refleksi bersama.']
   }[model]||['Murid mengamati stimulus/masalah awal terkait '+mat+' dan menggali dugaan awal.','Murid mengerjakan aktivitas/LKPD dan menyajikan hasil temuan '+mat+'.','Murid menyusun kesimpulan dan merefleksikan proses belajarnya.'];
   var m={
-    namaFile:namaFile,mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,jp:jp,mnt:mnt,waktu:waktu,model:model,desc:desc,obsDim:obsDim,kelompok:kel,antar:antar,pres:pres,
+    namaFile:namaFile,mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,jp:jp,mnt:mnt,waktu:waktu,model:model,metode:metode,desc:desc,obsDim:obsDim,kelompok:kel,antar:antar,pres:pres,
     identitas_murid:{pengetahuan_awal:'Murid telah mengenal konsep prasyarat sebelum mempelajari '+mat+'.',minat:'Murid tertarik pada pembelajaran interaktif, visual, dan pemecahan masalah nyata.',latar_belakang:'Kesiapan belajar murid beragam sehingga memerlukan pendampingan bertahap.',kebutuhan_belajar:'Murid memerlukan pengalaman mengamati, mencoba, berdiskusi, dan menyimpulkan melalui '+model+'.'},
     identitas_materi:{konseptual:'Memahami konsep inti dan prinsip dasar pada '+mat+'.',prosedural:'Menerapkan langkah-langkah penyelesaian masalah terkait '+mat+'.',nilai_karakter:'Ketelitian, bernalar kritis, kerja sama, dan tanggung jawab.',relevansi:'Konsep '+mat+' berkaitan erat dengan fenomena dan teknologi dalam kehidupan sehari-hari.',kesulitan:'Sedang–tinggi; memerlukan pemahaman konsep sekaligus keterampilan analisis.',struktur:['Pengantar konsep '+mat,'Prinsip dan aturan utama '+mat,'Penerapan '+mat+' pada masalah kontekstual']},
     dimensi:dims.map(function(d){return{nama:d,keterkaitan:'Murid melatih '+d+' selama eksplorasi, diskusi, dan penyusunan kesimpulan '+mat+'.',sub_elemen:'Pengembangan '+d,indikator:['Aktif mengamati dan menanya','Mengolah informasi dengan tepat','Menyimpulkan hasil pembelajaran']}}),
     cp:'Peserta didik mampu memahami, menganalisis, dan menerapkan konsep '+mat+' untuk memecahkan masalah kontekstual.',
     lintas_disiplin:'Integrasi dengan Teknologi Informasi serta konteks sains/kehidupan sehari-hari.',
     tp:tps,
-    pedagogis:{model:model,strategi:'Pembelajaran aktif dan konstruktivistik.',metode:'Eksplorasi, diskusi, tanya jawab, dan latihan terbimbing.'},
+    pedagogis:{model:model,strategi:'Pembelajaran Mendalam (Berkesadaran, Bermakna, Menggembirakan) berbasis '+metode+'.',metode:metode+', tanya jawab, eksplorasi, dan latihan terbimbing.'},
     kemitraan:'Guru sebagai fasilitator; murid berkolaborasi aktif dalam proses penemuan konsep.',
     lingkungan:{fisik:'Pengaturan tempat duduk mendukung diskusi dan interaksi.',virtual:'Pemanfaatan media digital/presentasi dan kuis formatif.',budaya:'Budaya rasa ingin tahu, saling menghargai, dan berpikir kritis.'},
     digital:['Media presentasi / simulasi konsep '+mat+'.','LKPD / lembar aktivitas terstruktur.','Tes formatif di akhir pembelajaran.'],
-    pengalaman:{awal:['Pendidik membuka pelajaran dengan salam, doa, dan mengecek kesiapan murid (Berkesadaran).','Menyanyikan Lagu Indonesia Raya, menanyakan kabar, dan merefleksikan kesepakatan kelas.','Memberikan apersepsi kontekstual terkait '+mat+' dan menyampaikan tujuan pembelajaran (Bermakna).'],memahami:[syn[0],'Pendidik memberi pertanyaan pemantik untuk menggali pemahaman awal murid.'],mengaplikasi:[desc?'Skenario pembelajaran: '+desc:syn[1],'Pendidik memberikan scaffolding dan memfasilitasi aktivitas belajar yang menggembirakan.'],merefleksi:[syn[2],'Pendidik memberi penguatan konsep dan meluruskan miskonsepsi.'],penutup:['Menyimpulkan materi '+mat+' bersama-sama dan mengerjakan tes formatif.','Memberikan umpan balik, tindak lanjut, serta menutup dengan doa dan salam.']},
+    pengalaman:{
+      awal:[
+        'Guru membuka pelajaran dengan salam, doa bersama, dan mengecek kehadiran serta kesiapan belajar murid (Berkesadaran · KSE: Kesadaran Diri).',
+        'Menyanyikan Lagu Indonesia Raya bersama sebagai penguatan karakter dan rasa kebangsaan.',
+        'Guru menyapa murid dengan menanyakan kabar dan bersama-sama mendoakan murid yang tidak masuk karena sakit (KSE: Kesadaran Sosial – Empati).',
+        'Guru mengingatkan kembali tentang kesepakatan kelas dan merefleksikan ketercapaian kesepakatan kelas.',
+        'Guru memberikan apersepsi kontekstual terkait '+mat+' serta menyampaikan tujuan pembelajaran dan alur kegiatan (Bermakna).'
+      ],
+      memahami:[
+        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][0])||'Tahap Awal '+model)+'] '+syn[0],
+        'Guru memberi pertanyaan pemantik dan murid '+((metode.indexOf('Mandiri')>=0)?'mengamati serta menggali pemahaman awal secara mandiri.':'berdiskusi awal bersama kelompok untuk mengidentifikasi konsep.')
+      ],
+      mengaplikasi:[
+        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][1])||'Tahap Inti '+model)+'] '+(desc?'Skenario pembelajaran: '+desc:syn[1]),
+        'Murid melaksanakan aktivitas '+metode+' ('+((metode.indexOf('Mandiri')>=0)?'eksplorasi dan pemecahan masalah secara individu tanpa berkelompok':'kolaborasi dan diskusi aktif dalam kelompok')+') dengan bimbingan/scaffolding guru yang menggembirakan.'
+      ],
+      merefleksi:[
+        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][LKPD_SYNTAX[model].length-1])||'Tahap Akhir '+model)+'] '+syn[2],
+        'Murid merefleksikan pengalaman belajar, menyimpulkan konsep inti '+mat+', dan guru memberi penguatan.'
+      ],
+      penutup:[
+        'Guru membimbing murid menyimpulkan poin-poin inti materi '+mat+' secara bersama-sama.',
+        'Guru memberikan penguatan konsep utama dan meluruskan miskonsepsi yang masih muncul selama pembelajaran.',
+        'Guru bersama murid melakukan refleksi singkat mengenai pemahaman, pengalaman belajar yang berkesan, dan manfaat materi dalam kehidupan nyata.',
+        'Murid mengerjakan tes formatif secara individu untuk mengukur ketercapaian tujuan pembelajaran.',
+        'Guru memberikan apresiasi, umpan balik, informasi tindak lanjut/materi pertemuan berikutnya, lalu menutup pembelajaran dengan doa dan salam (Berkesadaran).'
+      ]
+    },
     asesmen:{awal:{bentuk:jd=='Tanya Jawab Lisan'?'Tanya jawab lisan & apersepsi':'Tes diagnostik awal ('+jd+', '+nd+' soal)',deskripsi:'Mengukur kesiapan dan pengetahuan prasyarat murid sebelum mempelajari '+mat+'.',kegiatan:['Mengidentifikasi pengetahuan prasyarat','Memetakan kesiapan belajar murid'],soal:diagSoal},proses:{bentuk:'Observasi aktivitas & hasil kerja',deskripsi:'Menilai keaktifan, ketepatan analisis, dan kerja sama selama kegiatan inti.',kegiatan:['Mengikuti eksplorasi','Mengerjakan latihan/LKPD','Menyampaikan pendapat']},akhir:{bentuk:'Tes tertulis individu ('+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' '+nop+' pilihan':'')+', '+nf+' soal)',deskripsi:'Mengukur ketercapaian tujuan pembelajaran '+mat+'.',soal:mkSoal(nf,'Soal formatif',jf)}},
     remedial:{kegiatan:'Pembelajaran ulang bertahap melalui bimbingan dan latihan soal terstruktur ('+jr+').',soal:mkSoal(nr,'Soal remedial',jr)},
     pengayaan:{kegiatan:'Pemecahan masalah kontekstual tingkat lanjut terkait '+mat+'.',soal:mkUraian(np)}
@@ -874,7 +909,7 @@ function genAI(){
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key');setTab('set','api');return}
   var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
   var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
-  var tp=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
+  var tp=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
@@ -883,7 +918,12 @@ function genAI(){
 
   var btn=el('#btnGen');btn.disabled=true;btn.textContent='Menyusun modul…';
   var prompt='Buat Rencana Pembelajaran Mendalam (RPP Mendalam Kurikulum Merdeka) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) dengan spesifikasi:\n'
-    +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+' (susun tahapan Memahami, Mengaplikasi, Merefleksi dengan prinsip Berkesadaran, Bermakna, dan Menggembirakan sesuai sintaks teori resmi model '+model+')\n'+(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
+    +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+'\n'
+    +'- Metode Pembelajaran: '+metode+' ('+(metode.indexOf('Mandiri')>=0?'kegiatan dilaksanakan secara eksplorasi mandiri/individu tanpa berkelompok':'kegiatan dilaksanakan secara kooperatif/berkelompok')+')\n'
+    +'- KOLABORASI SINTAKS MODEL & KEGIATAN INTI: Tahapan Memahami, Mengaplikasi, dan Merefleksi WAJIB disusun berurutan mengikuti fase sintaks resmi '+model+' ('+(LKPD_SYNTAX[model]||[]).join(' → ')+') sambil menuliskan nama fase sintaksnya pada setiap langkah serta menerapkan prinsip Berkesadaran, Bermakna, dan Menggembirakan.\n'
+    +'- KEGIATAN AWAL (PENDAHULUAN) WAJIB LENGKAP MEMUAT 5 POIN: (a) Salam, doa, cek kehadiran & kesiapan; (b) Menyanyikan Lagu Indonesia Raya; (c) Guru menyapa murid dengan menanyakan kabar dan bersama-sama mendoakan murid yang tidak masuk karena sakit (nilai KSE: kesadaran sosial-empati); (d) Guru mengingatkan kembali tentang kesepakatan kelas dan merefleksikan ketercapaian kesepakatan kelas; (e) Guru memberikan apersepsi kontekstual dan menyampaikan tujuan pembelajaran.\n'
++'- KEGIATAN PENUTUP WAJIB LENGKAP MEMUAT 5 POIN: (a) Guru bersama murid menyimpulkan materi pembelajaran secara bersama-sama; (b) Guru memberikan penguatan konsep dan meluruskan miskonsepsi; (c) Guru dan murid melakukan refleksi pengalaman belajar; (d) Pelaksanaan tes formatif individu; (e) Guru memberikan apresiasi, umpan balik, rencana tindak lanjut/materi berikutnya, serta menutup dengan doa dan salam (Berkesadaran).\n'
+    +(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
     +(tp?'- Tujuan Pembelajaran yang diminta guru: '+tp+'\n':'- Rumuskan 3-4 Tujuan Pembelajaran yang terukur.\n')
     +'- Dimensi Profil Lulusan: '+dims.join(', ')+'\n'
     +'- Asesmen Awal (Tes Diagnostik): '+(jd=='Tanya Jawab Lisan'?'Tanya jawab lisan tanpa soal tertulis (array soal [])':nd+' soal diagnostik prasyarat jenis '+jd+(jd.indexOf('Pilihan')>=0?' dengan '+nop+' pilihan ('+huruf+')':''))+'\n'
@@ -915,7 +955,7 @@ function genAI(){
       var f=aiDims.find(function(x){return x&&x.nama&&x.nama.toLowerCase().indexOf(dn.toLowerCase().split(' ')[0])>=0});
       return f?Object.assign({},f,{nama:dn}):{nama:dn,keterkaitan:'Murid melatih '+dn+' selama pembelajaran '+mat+'.',sub_elemen:'Pengembangan '+dn,indikator:['Menunjukkan sikap '+dn,'Aktif dalam kegiatan','Menyimpulkan hasil pembelajaran']};
     });
-    m.namaFile=namaFile;m.mapel=mapel;m.kelas=kelas;m.fase=fase;m.smt=smt;m.materi=mat;m.jp=jp;m.mnt=mnt;m.waktu=waktu;m.model=model;m.desc=desc;m.obsDim=obsDim;m.kelompok=kel;m.antar=antar;m.pres=pres;
+    m.namaFile=namaFile;m.mapel=mapel;m.kelas=kelas;m.fase=fase;m.smt=smt;m.materi=mat;m.jp=jp;m.mnt=mnt;m.waktu=waktu;m.model=model;m.metode=metode;m.desc=desc;m.obsDim=obsDim;m.kelompok=kel;m.antar=antar;m.pres=pres;
     var hid=Date.now();m._hid=hid;db.cur=m;
     db.hist.unshift({id:hid,judul:namaFile||(mat+' ('+mapel+' · '+kelas+(fase?' Fase '+fase:'')+')'),tgl:new Date().toLocaleDateString('id-ID'),data:m,lkpd:null});
     if(db.hist.length>20)db.hist=db.hist.slice(0,20);
@@ -1117,7 +1157,7 @@ function fixModul(){
     if(el('#doc').getAttribute('contenteditable')=='true')toggleEdit();
     delete NM.customHtml;
     NM.namaFile=m.namaFile;NM.mapel=NM.mapel||m.mapel;NM.kelas=NM.kelas||m.kelas;NM.fase=NM.fase||m.fase;NM.smt=NM.smt||m.smt;
-    NM.materi=NM.materi||m.materi;NM.jp=m.jp;NM.mnt=m.mnt;NM.waktu=NM.waktu||m.waktu;NM.model=NM.model||m.model;NM.desc=m.desc;
+    NM.materi=NM.materi||m.materi;NM.jp=m.jp;NM.mnt=m.mnt;NM.waktu=NM.waktu||m.waktu;NM.model=NM.model||m.model;NM.metode=NM.metode||m.metode;NM.desc=m.desc;
     NM.obsDim=m.obsDim;NM.kelompok=m.kelompok;NM.antar=m.antar;NM.pres=m.pres;NM._hid=m._hid;
     db.cur=NM;
     if(NM._hid){var hi=db.hist.find(function(x){return x.id==NM._hid});if(hi)hi.data=NM}
@@ -1184,7 +1224,7 @@ function makeLKPD(){
   var synList=LKPD_SYNTAX[m.model]||['Kegiatan Awal / Eksplorasi','Kegiatan Inti / Aplikasi','Refleksi & Kesimpulan'];
   var prompt='Buat LKPD (Lembar Kerja Peserta Didik) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) yang HARUS SELARAS PENUH dan mengikuti rancangan Modul Ajar berikut:\n'
     +'- Mata Pelajaran: '+m.mapel+' | Kelas: '+m.kelas+' (Fase '+(m.fase||'-')+') | Materi Pokok: '+m.materi+'\n'
-    +'- Mode Kerja: '+(m.kelompok?'Kerja Kelompok / Diskusi':'Mandiri / Individu')+'\n'
+    +'- Metode / Mode Kerja: '+(m.metode||(m.kelompok?'Kooperatif (Berkelompok)':'Eksplorasi Mandiri (Tidak Berkelompok)'))+'\n'
     +'- Model Pembelajaran: '+(m.model||ped.model||'-')+' | Strategi: '+(ped.strategi||'-')+' | Metode: '+(ped.metode||'-')+'\n'
     +(m.desc?'- Skenario Guru: '+m.desc+'\n':'')
     +'- Tujuan Pembelajaran: '+arr(m.tp).join('; ')+'\n'
