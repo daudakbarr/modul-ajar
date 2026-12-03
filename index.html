@@ -53,8 +53,16 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 .ttd-sp{height:3.2rem}
 .pb-brk{page-break-before:always}
 @media screen{.pb-brk{margin-top:1.4rem;padding-top:1rem;border-top:1px dashed #CBD5E1}}
-.hist-item{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--ln);font-size:.84rem}
-.hist-item:last-child{border-bottom:0}
+.hist-list{display:flex;flex-direction:column;gap:.65rem}
+.hist-item{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:.75rem;font-size:.84rem;display:flex;flex-direction:column;gap:.5rem}
+.hist-title{font-weight:700;color:#0F172A;line-height:1.35;word-break:break-word}
+.hist-meta{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;font-size:.75rem;color:var(--mu)}
+.hist-badge{background:#FFF7ED;color:#EA580C;border:1px solid #FDBA74;font-size:.68rem;padding:1px 7px;border-radius:99px;font-weight:700;white-space:nowrap}
+.hist-acts{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.hist-acts button{width:100%;padding:.38rem .5rem;font-size:.78rem;text-align:center}
+.bak-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.85rem}
+.bak-grid .b{width:100%;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:.78rem;padding:.48rem .5rem;box-sizing:border-box;border:1px solid #CBD5E1;background:#fff;color:#1E293B;border-radius:8px;font-weight:600;cursor:pointer}
+.bak-grid .b:hover{background:#F8FAFC;border-color:#94A3B8}
 #toast{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:.55rem 1.1rem;border-radius:99px;font-size:.88rem;z-index:50;display:none}
 #welcome{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 20% 20%,rgba(59,130,246,.35),transparent 45%),linear-gradient(135deg,#0F172A 0%,#1E3A8A 55%,#2563EB 100%);display:flex;align-items:center;justify-content:center;padding:18px}
 #welcome[hidden]{display:none}
@@ -337,11 +345,11 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
     <div id="pHist" hidden>
       <div class="card">
         <h2>Modul Tersimpan</h2>
-        <div class="row" style="margin-bottom:.7rem">
-          <button class="b g" style="flex:1;font-size:.8rem" onclick="exportBackup()">Ekspor Backup (.json)</button>
-          <label class="b g" style="flex:1;font-size:.8rem;text-align:center;cursor:pointer">Impor Backup (.json)<input type="file" accept=".json,application/json" hidden onchange="importBackup(this.files[0]);this.value=''"></label>
+        <div class="bak-grid">
+          <button class="b" onclick="exportBackup()">Ekspor Backup</button>
+          <label class="b">Impor Backup<input type="file" accept=".json,application/json" hidden onchange="importBackup(this.files[0]);this.value=''"></label>
         </div>
-        <div id="histList"></div>
+        <div id="histList" class="hist-list"></div>
       </div>
     </div>
   </aside>
@@ -965,8 +973,8 @@ function updLkpdBar(){
   el('#lkpdFixRow').hidden=!(hasL&&viewMode=='lkpd');
   el('#vMod').className=(viewMode=='mod'?'on':'');
   el('#vLkpd').className=(viewMode=='lkpd'?'on':'');
-  el('#btnLkpd').hidden=false;
-  el('#btnLkpd').textContent=hasL?'↻ Buat Ulang LKPD':'+ Buat LKPD';
+  el('#btnLkpd').hidden=hasL;
+  el('#btnLkpd').textContent='+ Buat LKPD';
 }
 function fixModul(){
   var m=db.cur;if(!m){toast('Buat atau buka Modul Ajar terlebih dahulu');return}
@@ -1091,7 +1099,7 @@ function renderHist(){
   var box=el('#histList');
   if(!db.hist.length){box.innerHTML='<p style="color:var(--mu);font-size:.85rem">Belum ada modul yang di-generate.</p>';return}
   box.innerHTML=db.hist.map(function(h,i){
-    return'<div class="hist-item"><div><b>'+esc(h.judul)+'</b>'+(h.lkpd?' <span style="background:#FFF7ED;color:#EA580C;border:1px solid #FDBA74;font-size:.68rem;padding:0 6px;border-radius:99px;font-weight:700">+ LKPD</span>':'')+'<div style="color:var(--mu);font-size:.76rem">'+esc(h.tgl)+'</div></div><div class="row"><button class="b g" style="padding:.3rem .6rem;font-size:.78rem" onclick="openHist('+i+')">Buka</button><button class="b d" style="padding:.3rem .6rem;font-size:.78rem" onclick="delHist('+i+')">Hapus</button></div></div>';
+    return'<div class="hist-item"><div class="hist-title">'+esc(h.judul)+'</div><div class="hist-meta"><span>Disimpan: '+esc(h.tgl)+'</span>'+(h.lkpd?'<span class="hist-badge">+ LKPD</span>':'')+'</div><div class="hist-acts"><button class="b g" onclick="openHist('+i+')">Buka Modul</button><button class="b d" onclick="delHist('+i+')">Hapus</button></div></div>';
   }).join('');
 }
 function openHist(i){db.cur=db.hist[i].data;db.lkpd=db.hist[i].lkpd||null;viewMode='mod';save();fillFormFromMod(db.cur);renderDoc(db.cur);updLkpdBar();setTab('form');toast('Modul dibuka')}
