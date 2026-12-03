@@ -889,7 +889,12 @@ function genAI(){
     +'- Asesmen Awal (Tes Diagnostik): '+(jd=='Tanya Jawab Lisan'?'Tanya jawab lisan tanpa soal tertulis (array soal [])':nd+' soal diagnostik prasyarat jenis '+jd+(jd.indexOf('Pilihan')>=0?' dengan '+nop+' pilihan ('+huruf+')':''))+'\n'
     +'- Asesmen Akhir: '+nf+' soal jenis '+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jf=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
     +'- Remedial: '+nr+' soal jenis '+jr+(jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jr=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
-    +'- Pengayaan: '+np+' soal Uraian\n\n'
+    +'- Pengayaan: '+np+' soal Uraian\n'
++'ATURAN KATA KERJA OPERASIONAL (KKO) & TAKSONOMI SOLO UNTUK SOAL:\n'
++'- Analisis KKO pada Tujuan Pembelajaran (TP) dan sesuaikan soal dengan level Taksonomi SOLO: Unistruktural (mengidentifikasi/menyebutkan satu konsep), Multistruktural (menjelaskan/menerapkan beberapa unsur), Relasional (menganalisis hubungan/membandingkan/menyimpulkan/memecahkan masalah kontekstual), dan Abstrak Meluas/Extended Abstract (mengevaluasi/merancang/menggeneralisasi ke situasi baru).\n'
++'- Tes Formatif (Asesmen Akhir): wajib sesuai level KKO pada TP.\n'
++'- Soal Remedial: fokus level Unistruktural–Multistruktural (penguatan dasar bertahap menuju TP).\n'
++'- Soal Pengayaan: fokus level Relasional–Abstrak Meluas (HOTS & transfer konsep ke konteks baru).\n\n'
     +'PENTING: Gunakan simbol matematika/kimia Unicode yang rapi (seperti x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX seperti $...$ atau \\\\frac.\n\nStruktur JSON wajib persis seperti skema berikut:\n'
     +'{"identitas_murid":{"pengetahuan_awal":"...","minat":"...","latar_belakang":"...","kebutuhan_belajar":"..."},'
     +'"identitas_materi":{"konseptual":"...","prosedural":"...","nilai_karakter":"...","relevansi":"...","kesulitan":"...","struktur":["..."]},'
@@ -1103,7 +1108,7 @@ function fixModul(){
     +'ARAHAN PERBAIKAN WAJIB DITERAPKAN: '+req+'\n\n'
     +'Data Modul Ajar saat ini:\n'+JSON.stringify(cleanM)+'\n\n'
     +'ATURAN PENTING:\n'
-    +'1. WAJIB ubah dan perbarui isi bagian yang relevan (TP, pengalaman belajar, contoh, soal asesmen/remedial/pengayaan, dll.) agar benar-benar mencerminkan arahan guru di atas. JANGAN sekadar menyalin ulang data lama tanpa perubahan.\n'
+    +'1. WAJIB ubah dan perbarui isi bagian yang relevan (TP, pengalaman belajar, contoh, soal asesmen/remedial/pengayaan, dll.) agar benar-benar mencerminkan arahan guru di atas. Pastikan soal formatif, remedial, dan pengayaan selaras dengan KKO pada TP berdasarkan Taksonomi SOLO (Unistruktural, Multistruktural, Relasional, Abstrak Meluas). JANGAN sekadar menyalin ulang data lama tanpa perubahan.\n'
     +'2. Pertahankan nama key/struktur JSON yang sama persis (jika guru meminta bagian baru seperti glosarium/daftar pustaka/catatan tambahan, boleh tambahkan key "bagian_tambahan":[{"judul":"...","isi":"...","poin":["..."]}]), kembalikan berupa 1 objek JSON VALID (bukan array, tanpa markdown code fence).\n'
     +'3. Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX $...$.';
   callGeminiJSON(prompt,1,0.6).then(function(NM){
@@ -1128,7 +1133,10 @@ function fixLKPD(){
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key untuk perbaikan AI');setTab('set','api');return}
   var btn=el('#btnFixLkpd');btn.disabled=true;btn.textContent='Memperbaiki…';
   var cleanL=Object.assign({},L);delete cleanL.customHtml;
-  var prompt='Anda adalah asisten penyusun LKPD. Tugas Anda adalah MEMPERBAIKI / MEMODIFIKASI isi LKPD di bawah ini sesuai arahan guru.\n'
+  var m=db.cur||{};
+  var modCtx='Konteks Modul Ajar acuan: Mapel='+(m.mapel||L.mapel)+', Materi='+(m.materi||L.materi)+', Model='+(m.model||'-')+', TP='+arr(m.tp||L.tp).join('; ');
+  var prompt='Anda adalah asisten penyusun LKPD. Tugas Anda adalah MEMPERBAIKI / MEMODIFIKASI isi LKPD di bawah ini sesuai arahan guru dan tetap selaras dengan Modul Ajar acuannya.\n'
+    +modCtx+'\n'
     +'ARAHAN PERBAIKAN WAJIB DITERAPKAN: '+req+'\n\n'
     +'Data LKPD saat ini:\n'+JSON.stringify(cleanL)+'\n\n'
     +'ATURAN PENTING:\n'
@@ -1154,36 +1162,66 @@ function setView(m){
   viewMode=m;updLkpdBar();
   if(m=='lkpd'&&db.lkpd)renderLKPD(db.lkpd);else if(db.cur)renderDoc(db.cur);
 }
+var LKPD_SYNTAX={
+  'Problem Based Learning (PBL)':['Orientasi Masalah Nyata','Penyelidikan & Pengumpulan Data','Pengembangan & Penyajian Solusi','Analisis & Evaluasi Pemecahan Masalah'],
+  'Project Based Learning (PjBL)':['Pertanyaan Mendasar & Ide Proyek','Perancangan & Jadwal Proyek','Pembuatan & Uji Coba Produk','Presentasi & Refleksi Proyek'],
+  'Inquiry Learning':['Orientasi & Perumusan Masalah','Pengajuan Hipotesis','Pengumpulan Data & Uji Hipotesis','Perumusan Kesimpulan Berbasis Bukti'],
+  'Discovery Learning':['Pemberian Rangsangan (Stimulation) & Masalah','Pengumpulan & Pengolahan Data','Pembuktian (Verification)','Penarikan Kesimpulan (Generalization)'],
+  'Guided Discovery Learning':['Pemberian Rangsangan (Stimulation) & Masalah','Eksplorasi & Pengumpulan Data Terbimbing','Pengolahan Data & Pembuktian','Penarikan Kesimpulan (Generalization)'],
+  'Contextual Teaching and Learning (CTL)':['Pengamatan Konteks Nyata (Pemodelan)','Eksplorasi dalam Masyarakat Belajar','Penerapan Konsep pada Situasi Nyata','Refleksi Bermakna'],
+  'Gallery Walk (Pameran dan Presentasi Karya)':['Kajian Konsep & Penyusunan Karya/Poster','Pameran Karya & Kunjungan Antar Pos','Umpan Balik & Refleksi Pleno'],
+  'Think-Pair-Share (TPS)':['Think — Pengamatan & Pemikiran Mandiri','Pair — Diskusi & Penyelarasan Berpasangan','Share — Presentasi & Tanggapan Kelas'],
+  'Two Stay Two Stray (TSTS)':['Diskusi & Ringkasan di Kelompok Asal','Bertamu & Menerima Tamu (Two Stay Two Stray)','Penyelarasan Temuan & Refleksi Kelompok Asal'],
+  'Jigsaw':['Identifikasi Tugas di Kelompok Asal','Pendalaman Materi di Kelompok Ahli','Saling Mengajar & Presentasi di Kelompok Asal'],
+  'Group to Group Exchange (GGE)':['Kajian Sub-Topik di Kelompok Masing-Masing','Pertukaran Presentasi Antar Kelompok (GGE)','Sintesis Pleno & Refleksi Bersama'],
+  'Direct Instruction & Latihan Mandiri':['Pemahaman Konsep & Contoh Terbimbing','Latihan Terstruktur','Latihan Mandiri & Refleksi']
+};
 function makeLKPD(){
   var m=db.cur;if(!m){toast('Buat Modul Ajar dulu');return}
   if(!db.cfg.key){makeLKPDOffline(m);return}
   var btn=el('#btnLkpd');btn.disabled=true;btn.textContent='Menyusun LKPD…';
-  var prompt='Buat LKPD (Lembar Kerja Peserta Didik) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) yang disesuaikan persis dengan Modul Ajar berikut:\n'
-    +'- Mata Pelajaran: '+m.mapel+'\n- Kelas: '+m.kelas+' (Fase '+(m.fase||'-')+')\n- Materi Pokok: '+m.materi+'\n'
-    +'- Model Pembelajaran: '+m.model+'\n- Tujuan Pembelajaran: '+(m.tp||[]).join('; ')+'\n'
-    +'- Struktur Materi: '+((m.identitas_materi&&m.identitas_materi.struktur)||[]).join('; ')+'\n'
-    +'- Pemanfaatan Digital: '+(m.digital||[]).join('; ')+'\n'
-    +'- Langkah Inti: '+((m.pengalaman&&m.pengalaman.mengaplikasi)||[]).join(' ')+'\n\n'
-    +'Ikuti format LKPD penemuan terbimbing: Judul, Tujuan Pembelajaran, Petunjuk Pengerjaan, 2-4 Kegiatan (sesuai sub-materi & sintaks '+m.model+' seperti Stimulation/Mengamati, Data Collection dengan tabel percobaan, Data Processing dengan pertanyaan isian titik-titik, Generalization/Menyimpulkan), dan tabel Kesimpulan Akhir.\n'
-    +'PENTING: Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √) dan JANGAN gunakan sintaks LaTeX seperti $...$.\nStruktur JSON wajib:\n'
-    +'{"judul":"LKPD ...","petunjuk":["..."],"kegiatan":[{"judul":"KEGIATAN 1 — ...","subjudul":"...","instruksi":"...","tabel":{"kolom":["..."],"baris":[["..."]]},"pertanyaan":["..."],"kesimpulan":"..."}],"kesimpulan_akhir":{"kolom":["Aspek / Sub-materi","Aturan / Konsep yang Ditemukan"],"baris":[["..."]]}}';
+  var pg=m.pengalaman||{},ped=m.pedagogis||{};
+  var synList=LKPD_SYNTAX[m.model]||['Kegiatan Awal / Eksplorasi','Kegiatan Inti / Aplikasi','Refleksi & Kesimpulan'];
+  var prompt='Buat LKPD (Lembar Kerja Peserta Didik) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) yang HARUS SELARAS PENUH dan mengikuti rancangan Modul Ajar berikut:\n'
+    +'- Mata Pelajaran: '+m.mapel+' | Kelas: '+m.kelas+' (Fase '+(m.fase||'-')+') | Materi Pokok: '+m.materi+'\n'
+    +'- Mode Kerja: '+(m.kelompok?'Kerja Kelompok / Diskusi':'Mandiri / Individu')+'\n'
+    +'- Model Pembelajaran: '+(m.model||ped.model||'-')+' | Strategi: '+(ped.strategi||'-')+' | Metode: '+(ped.metode||'-')+'\n'
+    +(m.desc?'- Skenario Guru: '+m.desc+'\n':'')
+    +'- Tujuan Pembelajaran: '+arr(m.tp).join('; ')+'\n'
+    +'- Struktur Materi: '+arr(m.identitas_materi&&m.identitas_materi.struktur).join('; ')+'\n'
+    +'- Pemanfaatan Digital / Media: '+arr(m.digital).join('; ')+'\n'
+    +'- Tahap Memahami (Modul): '+arr(pg.memahami).join(' ')+'\n'
+    +'- Tahap Mengaplikasi (Modul): '+arr(pg.mengaplikasi).join(' ')+'\n'
+    +'- Tahap Merefleksi (Modul): '+arr(pg.merefleksi).join(' ')+'\n\n'
+    +'ATURAN PENYUSUNAN WAJIB:\n'
+    +'1. DILARANG memakai template langkah yang sama untuk semua model! Jumlah dan judul KEGIATAN pada LKPD WAJIB mengikuti fase sintaks model '+(m.model||ped.model||'pembelajaran di modul')+' berikut secara berurutan: '+synList.map(function(x,i){return'Kegiatan '+(i+1)+': '+x}).join(' → ')+', serta selaras dengan langkah Memahami, Mengaplikasi, dan Merefleksi pada Modul Ajar di atas.\n'
+    +'2. Sesuaikan petunjuk & instruksi kegiatan dengan mode '+(m.kelompok?'kerja kelompok':'kerja mandiri/individu')+'.\n'
+    +'3. Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX $...$.\n'
+    +'Struktur JSON wajib (1 objek JSON valid):\n'
+    +'{"judul":"LKPD ...","petunjuk":["..."],"kegiatan":[{"judul":"KEGIATAN 1 — ...","subjudul":"...","instruksi":"...","tabel":{"kolom":["..."],"baris":[["..."]]},"pertanyaan":["..."],"kesimpulan":"..."}],"kesimpulan_akhir":{"kolom":["Aspek / Sub-materi","Konsep / Solusi yang Ditemukan"],"baris":[["..."]]}}';
   callGeminiJSON(prompt,1).then(function(L){
-    btn.disabled=false;
+    btn.disabled=false;btn.textContent='+ Buat LKPD';
+    L=L||{};
+    L.judul=L.judul||('LKPD '+m.materi.toUpperCase());
     L.mapel=m.mapel;L.kelas=m.kelas;L.materi=m.materi;L.tp=m.tp;L.kelompok=m.kelompok;
-    db.lkpd=L;if(m._hid){var hi=db.hist.find(function(x){return x.id==m._hid});if(hi)hi.lkpd=L}viewMode='lkpd';save();renderLKPD(L);updLkpdBar();toast('LKPD berhasil dibuat dari Modul Ajar!');
+    db.lkpd=L;if(m._hid){var hi=db.hist.find(function(x){return x.id==m._hid});if(hi)hi.lkpd=L}viewMode='lkpd';save();renderLKPD(L);updLkpdBar();toast('LKPD berhasil dibuat selaras dengan Modul Ajar!');
   }).catch(function(err){
-    btn.disabled=false;makeLKPDOffline(m);toast('Dialihkan ke draf LKPD lokal: '+(err.message||''));
+    btn.disabled=false;btn.textContent='+ Buat LKPD';makeLKPDOffline(m);toast('Dialihkan ke draf LKPD lokal: '+(err.message||''));
   });
 }
 function makeLKPDOffline(m){
-  var st=(m.identitas_materi&&m.identitas_materi.struktur)||[m.materi];
+  var st=arr(m.identitas_materi&&m.identitas_materi.struktur);if(!st.length)st=[m.materi];
+  var pg=m.pengalaman||{};
+  var syn=LKPD_SYNTAX[m.model]||['Memahami Konsep '+m.materi,'Mengaplikasi Konsep '+m.materi,'Merefleksi Pembelajaran'];
+  var modSteps=[].concat(arr(pg.memahami),arr(pg.mengaplikasi),arr(pg.merefleksi));
   var L={
     judul:'LKPD '+m.materi.toUpperCase(),mapel:m.mapel,kelas:m.kelas,materi:m.materi,tp:m.tp,kelompok:m.kelompok,
-    petunjuk:['Bacalah setiap kegiatan dan pertanyaan dengan teliti.',(m.digital&&m.digital[0]?'Gunakan media/alat: '+m.digital[0]:'Lakukan eksplorasi sesuai instruksi guru.'),'Amati perubahan/hasil percobaan dengan saksama.',m.kelompok?'Diskusikan hasilnya bersama kelompok.':'Kerjakan secara mandiri dan sistematis.','Temukan pola dan konsep berdasarkan hasil pengamatan.'],
-    kegiatan:st.slice(0,4).map(function(sub,idx){
-      return{judul:'KEGIATAN '+(idx+1)+' — '+sub.toUpperCase(),subjudul:'Eksplorasi dan penemuan konsep '+sub,instruksi:'Lakukan pengamatan/percobaan terkait '+sub+' sesuai arahan model '+m.model+', lalu catat hasilnya pada tabel di bawah ini.',tabel:{kolom:['Percobaan','Data Awal','Perlakuan / Proses','Hasil Pengamatan'],baris:[['1','...','...','...'],['2','...','...','...'],['3','...','...','...']]},pertanyaan:['Berdasarkan tabel di atas, pola atau hubungan apa yang kalian temukan pada '+sub+'?','Mengapa perubahan tersebut dapat terjadi? Jelaskan dengan alasan logis.'],kesimpulan:'Jadi, aturan/konsep utama pada '+sub+' adalah ........................................................................'}
+    petunjuk:['Bacalah tujuan pembelajaran dan setiap instruksi kegiatan dengan teliti.',(m.digital&&m.digital[0]?'Gunakan media/sumber belajar: '+m.digital[0]:'Ikuti langkah kerja sesuai arahan guru pada modul.'),m.kelompok?'Diskusikan dan bagi peran secara aktif bersama anggota kelompok.':'Kerjakan setiap tahapan secara mandiri, jujur, dan sistematis.','Selesaikan seluruh tahapan sintaks '+m.model+' secara berurutan.'],
+    kegiatan:syn.map(function(fase,idx){
+      var stepCtx=modSteps[idx]||('Laksanakan tahapan '+fase+' pada materi '+m.materi+'.');
+      return{judul:'KEGIATAN '+(idx+1)+' — '+fase.toUpperCase(),subjudul:'Sintaks '+m.model,instruksi:stepCtx,tabel:{kolom:['Aspek / Fokus','Catatan / Data','Hasil Analisis / Diskusi'],baris:[['1','...','...'],['2','...','...']]},pertanyaan:['Tuliskan hasil atau jawaban utama pada tahap '+fase+' terkait '+m.materi+'!','Apa hal penting yang Anda temukan pada tahap ini?'],kesimpulan:'Ringkasan tahap '+fase+': ........................................................................'}
     }),
-    kesimpulan_akhir:{kolom:['Sub-Materi','Aturan / Konsep yang Ditemukan'],baris:st.map(function(sub){return[sub,'....................................................................']})}
+    kesimpulan_akhir:{kolom:['Sub-Materi','Konsep / Solusi Utama yang Ditemukan'],baris:st.map(function(sub){return[sub,'....................................................................']})}
   };
   db.lkpd=L;if(m._hid){var hi=db.hist.find(function(x){return x.id==m._hid});if(hi)hi.lkpd=L}viewMode='lkpd';save();renderLKPD(L);updLkpdBar();toast('LKPD berhasil dibuat dari Modul Ajar!');
 }
