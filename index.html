@@ -122,6 +122,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 <header class="top noprint">
   <div class="hd-brand"><div class="hd-av"><img id="hdFoto" hidden alt="Pengembang"><span id="hdInit">DA</span></div><div><h1>OPTIMOD <span style="font-weight:500;font-size:.95rem;opacity:.92">· Optimalisasi Modul Ajar</span></h1><small>OPTIMATIKA Product Series · Dikembangkan oleh <b>Daud Akbar, M.Pd</b></small></div></div>
   <div class="row" style="gap:.55rem">
+    <button id="tKertas" class="btn-set" onclick="setTab('kertas')">📄 Kertas &amp; Font</button>
     <button id="tSet" class="btn-set" onclick="setTab('set')">⚙ Pengaturan</button>
     <button class="b o" onclick="askNewModule()">+ Modul Baru</button>
   </div>
@@ -303,8 +304,12 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         </div>
       </div>
 
+
+    </div>
+
+    <div id="pKertas" hidden>
       <div class="card">
-        <h2>5. Kertas, Font &amp; Warna</h2>
+        <h2>Pengaturan Kertas, Margin, Font &amp; Warna</h2>
         <div class="fg" style="grid-template-columns:1fr 1fr">
           <label class="f">Jenis Font
             <select id="dFont" onchange="saveStyle()">
@@ -335,6 +340,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
           <label class="f">Margin Kanan (mm)<input id="pMr" type="number" value="15" onchange="savePrn()"></label>
         </div>
       </div>
+      <button class="b" style="width:100%" onclick="setTab('form')">← Kembali ke Buat Modul</button>
     </div>
 
     <div id="pSet" hidden>
@@ -484,11 +490,11 @@ function setSubTab(st){
   el('#stApi').className=(st=='api'?'on':'');
 }
 function setTab(t,sub){
-  ['form','set','hist'].forEach(function(x){
+  ['form','set','hist','kertas'].forEach(function(x){
     var p=el('#p'+x.charAt(0).toUpperCase()+x.slice(1));
     var b=el('#t'+x.charAt(0).toUpperCase()+x.slice(1));
     if(p)p.hidden=(x!=t);
-    if(b)b.className=(x=='set'?'btn-set'+(x==t?' on':''):(x==t?'on':''));
+    if(b)b.className=((x=='set'||x=='kertas')?'btn-set'+(x==t?' on':''):(x==t?'on':''));
   });
   if(t=='set'&&sub)setSubTab(sub);
   if(t=='hist')renderHist();
