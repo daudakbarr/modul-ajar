@@ -63,8 +63,8 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 .wl-dev{background:#F8FAFC;border:1px solid var(--ln);border-radius:.9rem;padding:.75rem 1rem;margin:.9rem 0 1.2rem;font-size:.85rem}
 .doc-stage{position:relative}
 #pageGuides{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.pg-band{position:absolute;left:0;right:0;border-top:1.5px dashed #94A3B8;border-bottom:1.5px dashed #94A3B8;background:rgba(241,245,249,.85);display:flex;align-items:center;justify-content:center}
-.pg-band span{background:#fff;color:#1E3A8A;border:1px solid #CBD5E1;font-size:.72rem;font-weight:700;padding:1px 10px;border-radius:99px}
+.pg-band{position:absolute;left:0;right:0;border-top:1.5px dashed #94A3B8;height:0}
+.pg-num{position:absolute;right:8px;transform:translateY(-115%);font-size:.72rem;font-weight:700;color:#475569;background:rgba(255,255,255,.9);padding:0 5px;border-radius:4px}
 @media print{
   .noprint,.top,#toast,#welcome,#pageGuides{display:none!important}
   body{background:#fff;font-size:10.5pt;line-height:1.4}
@@ -388,21 +388,23 @@ function paperDims(){
 }
 function drawGuides(){
   var d=el('#doc'),g=el('#pageGuides');if(!d||!g)return;
-  var dm=paperDims(),pxPerMm=3.7795,pageH=dm.ph*pxPerMm,padTop=(db.prn.mt||0)*pxPerMm,padBot=(db.prn.mb||0)*pxPerMm,bandH=Math.max(16,Math.round((db.prn.mt+db.prn.mb)*1.2));
+  var dm=paperDims(),pxPerMm=3.7795,pageH=dm.ph*pxPerMm,padTop=(db.prn.mt||0)*pxPerMm,padBot=(db.prn.mb||0)*pxPerMm;
   var brks=Array.from(d.querySelectorAll('.pb-brk')).map(function(b){return b.offsetTop});
   brks.push(d.scrollHeight-padBot);
   var html='',pg=1,segStart=padTop;
   brks.forEach(function(segEnd,idx){
     var y=segStart+pageH;
     while(y<segEnd-20){
-      html+='<div class="pg-band" style="top:'+Math.round(y-bandH/2)+'px;height:'+bandH+'px"><span>Batas Margin '+esc(db.prn.sz)+' · Akhir Hal '+pg+' / Awal Hal '+(pg+1)+'</span></div>';
+      html+='<div class="pg-num" style="top:'+Math.round(y-2)+'px">Hal. '+pg+'</div><div class="pg-band" style="top:'+Math.round(y)+'px"></div>';
       pg++;
       y+=pageH;
     }
     if(idx<brks.length-1){
-      html+='<div class="pg-band" style="top:'+Math.round(segEnd-4)+'px;height:18px"><span>Batas Margin '+esc(db.prn.sz)+' · Akhir Hal '+pg+' / Awal Hal '+(pg+1)+'</span></div>';
+      html+='<div class="pg-num" style="top:'+Math.round(segEnd-4)+'px">Hal. '+pg+'</div>';
       pg++;
       segStart=segEnd;
+    }else{
+      html+='<div class="pg-num" style="top:'+Math.round(d.scrollHeight-6)+'px">Hal. '+pg+'</div>';
     }
   });
   g.innerHTML=html;
@@ -438,7 +440,7 @@ function toggleEdit(){
 function doPrint(){
   var p=db.prn,sz=p.sz=='A4'?'A4 '+p.or:(p.or=='landscape'?'330mm 215mm':'215mm 330mm');
   var e=document.getElementById('pg');if(!e){e=document.createElement('style');e.id='pg';document.head.appendChild(e)}
-  e.textContent='@page{size:'+sz+';margin:'+p.mt+'mm '+p.mr+'mm '+p.mb+'mm '+p.ml+'mm}';
+  e.textContent='@page{size:'+sz+';margin:'+p.mt+'mm '+p.mr+'mm '+p.mb+'mm '+p.ml+'mm;@bottom-right{content:"Hal. " counter(page);font-size:8.5pt;color:#475569;}}';
   try{window.print()}catch(err){}
   if(window.self!==window.top)toast('Jika dialog cetak tidak muncul di pratinjau, gunakan Unduh Word (.doc) atau buka di browser / GitHub Pages.');
 }
