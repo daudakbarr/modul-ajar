@@ -838,12 +838,18 @@ function loadSample(silent){
   if(!silent)toast('Contoh modul dimuat');
 }
 
-function callGeminiJSON(prompt,tries){
+function callGeminiJSON(prompt,tries,temp){
   if(tries==null)tries=1;
+  if(temp==null)temp=0.45;
   return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(db.cfg.key),{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:8192,temperature:0.4}})
-  }).then(function(r){return r.json()}).then(function(d){
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:8192,temperature:temp}})
+  }).then(function(r){
+    return r.json().then(function(d){
+      if(!r.ok)throw new Error((d&&d.error&&d.error.message)||('HTTP '+r.status));
+      return d;
+    });
+  }).then(function(d){
     var raw=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text;
     if(!raw)throw new Error((d&&d.error&&d.error.message)||'Respons kosong');
     raw=raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
@@ -916,8 +922,49 @@ function genAI(){
 }
 
 function arr(v){return Array.isArray(v)?v:(v!=null&&v!==''?[v]:[])}
-function li(a){return'<ol style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ol>'}
-function ul(a){return'<ul style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function txt(v){if(v==null)return'';if(typeof v=='object')return v.tanya||v.pertanyaan||v.teks||v.isi||v.nama||JSON.stringify(v);return String(v)}
+function li(a){return'<ol style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(txt(x))+'</li>'}).join('')+'</ol>'}
+function ul(a){return'<ul style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(txt(x))+'</li>'}).join('')+'</ul>'}
+function renderExtraVal(v){
+  if(v==null||v==='')return'';
+  if(typeof v!='object')return'<p style="margin:.2rem 0 .5rem">'+esc(v)+'</p>';
+  if(Array.isArray(v)){
+    if(!v.length)return'';
+    if(typeof v[0]=='object'&&v[0]!==null&&(v[0].tanya||v[0].pertanyaan)){
+      return'<ol style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+v.map(function(q){
+        var ops=arr(q.opsi);
+        return'<li style="margin-bottom:.5rem">'+esc(txt(q))+(ops.length?'<div style="margin-left:.8rem">'+ops.map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div>':'')+(q.kunci?'<div style="font-size:.84rem;color:#475569"><b>Kunci:</b> '+esc(q.kunci)+'</div>':'')+'</li>';
+      }).join('')+'</ol>';
+    }
+    return li(v);
+  }
+  if(v.kolom&&v.baris){
+    return'<table class="rt"><tr>'+arr(v.kolom).map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+arr(v.baris).map(function(r){return'<tr>'+arr(r).map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
+  }
+  var h='';
+  if(v.instruksi)h+='<p style="margin:.2rem 0 .45rem">'+esc(v.instruksi)+'</p>';
+  if(v.isi)h+='<p style="margin:.2rem 0 .45rem">'+esc(v.isi)+'</p>';
+  var pts=v.soal||v.pertanyaan||v.poin||v.daftar;
+  if(pts)h+=renderExtraVal(pts);
+  if(!h){
+    Object.keys(v).forEach(function(k){
+      if(k=='judul')return;
+      var lbl=k.replace(/_/g,' ').replace(/\w/g,function(c){return c.toUpperCase()});
+      h+='<div class="sub-h">'+esc(lbl)+'</div>'+renderExtraVal(v[k]);
+    });
+  }
+  return h;
+}
+function renderExtraKeys(obj,known){
+  if(!obj||typeof obj!='object')return'';
+  return Object.keys(obj).filter(function(k){return known.indexOf(k)<0&&obj[k]!=null&&obj[k]!==''}).map(function(k){
+    var v=obj[k];
+    if(Array.isArray(v)&&!v.length)return'';
+    var title=(v&&typeof v=='object'&&!Array.isArray(v)&&v.judul)?v.judul:k.replace(/_/g,' ').toUpperCase();
+    var body=renderExtraVal(v);
+    return body?'<div style="margin-top:1rem"><div class="sec-h">'+esc(title)+'</div>'+body+'</div>':'';
+  }).join('');
+}
 
 function renderDoc(m){
   if(m&&m.customHtml){el('#doc').innerHTML=m.customHtml;setTimeout(drawGuides,60);return}
@@ -1017,6 +1064,12 @@ function renderDoc(m){
     +'<div class="sub-h">2. Kegiatan Inti</div><div style="margin-left:.6rem"><b>a. Memahami</b>'+ul(m.pengalaman.memahami)+'<b>b. Mengaplikasi</b>'+ul(m.pengalaman.mengaplikasi)+'<b>c. Merefleksi</b>'+ul(m.pengalaman.merefleksi)+'</div>'
     +'<div class="sub-h">3. Kegiatan Penutup (Berkesadaran)</div>'+li(m.pengalaman.penutup)
     +'<div class="sec-h">E. ASESMEN PEMBELAJARAN</div><table class="rt"><tr><th style="width:22%">Jenis Asesmen</th><th style="width:26%">Bentuk</th><th>Deskripsi</th></tr><tr><td><b>Asesmen Awal</b></td><td>'+esc(m.asesmen.awal.bentuk)+'</td><td>'+esc(m.asesmen.awal.deskripsi)+'</td></tr><tr><td><b>Asesmen Proses</b></td><td>'+esc(m.asesmen.proses.bentuk)+'</td><td>'+esc(m.asesmen.proses.deskripsi)+'</td></tr><tr><td><b>Asesmen Akhir</b></td><td>'+esc(m.asesmen.akhir.bentuk)+'</td><td>'+esc(m.asesmen.akhir.deskripsi)+'</td></tr></table>'
+    +(arr(m.bagian_tambahan).map(function(b){
+      if(!b)return'';
+      var pts=arr(b.poin||b.daftar||b.soal);
+      return'<div style="margin-top:.9rem"><div class="sec-h">'+esc(b.judul||'TAMBAHAN')+'</div>'+(b.isi?'<p style="margin:.2rem 0 .5rem">'+esc(b.isi)+'</p>':'')+(pts.length?li(pts):'')+'</div>';
+    }).join(''))
+    +renderExtraKeys(m,['_hid','customHtml','namaFile','mapel','kelas','fase','smt','materi','jp','mnt','waktu','model','desc','obsDim','kelompok','antar','pres','identitas_murid','identitas_materi','dimensi','cp','lintas_disiplin','tp','pedagogis','kemitraan','lingkungan','digital','pengalaman','asesmen','remedial','pengayaan','bagian_tambahan'])
     +ttdSah+rubDim+rubKel+rubAntar+rubPres+soalFormHtml+remPengHtml;
   setTimeout(drawGuides,60);
 }
@@ -1051,9 +1104,9 @@ function fixModul(){
     +'Data Modul Ajar saat ini:\n'+JSON.stringify(cleanM)+'\n\n'
     +'ATURAN PENTING:\n'
     +'1. WAJIB ubah dan perbarui isi bagian yang relevan (TP, pengalaman belajar, contoh, soal asesmen/remedial/pengayaan, dll.) agar benar-benar mencerminkan arahan guru di atas. JANGAN sekadar menyalin ulang data lama tanpa perubahan.\n'
-    +'2. Pertahankan nama key/struktur JSON yang sama persis, kembalikan berupa 1 objek JSON VALID (bukan array, tanpa markdown code fence).\n'
+    +'2. Pertahankan nama key/struktur JSON yang sama persis (jika guru meminta bagian baru seperti glosarium/daftar pustaka/catatan tambahan, boleh tambahkan key "bagian_tambahan":[{"judul":"...","isi":"...","poin":["..."]}]), kembalikan berupa 1 objek JSON VALID (bukan array, tanpa markdown code fence).\n'
     +'3. Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX $...$.';
-  callGeminiJSON(prompt,1).then(function(NM){
+  callGeminiJSON(prompt,1,0.6).then(function(NM){
     btn.disabled=false;btn.textContent='Perbaiki Modul dengan AI';
     if(!NM||typeof NM!='object')throw new Error('Format hasil perbaikan tidak valid');
     if(el('#doc').getAttribute('contenteditable')=='true')toggleEdit();
@@ -1080,9 +1133,9 @@ function fixLKPD(){
     +'Data LKPD saat ini:\n'+JSON.stringify(cleanL)+'\n\n'
     +'ATURAN PENTING:\n'
     +'1. WAJIB ubah dan perbarui bagian yang diminta (judul, petunjuk, kegiatan, tabel, pertanyaan, atau kesimpulan) agar benar-benar menerapkan arahan guru di atas. JANGAN menyalin ulang data lama tanpa perubahan.\n'
-    +'2. Kembalikan 1 objek JSON VALID (bukan array, tanpa markdown code fence) dengan struktur: {"judul":"...","petunjuk":["..."],"kegiatan":[{"judul":"...","subjudul":"...","instruksi":"...","tabel":{"kolom":["..."],"baris":[["..."]]},"pertanyaan":["..."],"kesimpulan":"..."}],"kesimpulan_akhir":{"kolom":["..."],"baris":[["..."]]}}.\n'
+    +'2. Jika guru meminta menambahkan latihan soal (esai/uraian/PG) atau bagian baru, WAJIB masukkan ke key "latihan":{"judul":"LATIHAN SOAL","instruksi":"...","soal":[{"tanya":"...","opsi":[]}]} dan/atau "bagian_tambahan":[{"judul":"...","isi":"...","poin":["..."]}], atau perbarui "kegiatan" sesuai arahan.\n'+'3. Kembalikan 1 objek JSON VALID (bukan array, tanpa markdown code fence) dengan struktur: {"judul":"...","petunjuk":["..."],"kegiatan":[{"judul":"...","subjudul":"...","instruksi":"...","tabel":{"kolom":["..."],"baris":[["..."]]},"pertanyaan":["..."],"kesimpulan":"..."}],"kesimpulan_akhir":{"kolom":["..."],"baris":[["..."]]},"latihan":{"judul":"...","instruksi":"...","soal":[{"tanya":"...","opsi":[]}]},"bagian_tambahan":[]}.\n'
     +'3. Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √) dan JANGAN gunakan sintaks LaTeX $...$.';
-  callGeminiJSON(prompt,1).then(function(NL){
+  callGeminiJSON(prompt,1,0.6).then(function(NL){
     btn.disabled=false;btn.textContent='Perbaiki LKPD dengan AI';
     if(!NL||typeof NL!='object')throw new Error('Format hasil perbaikan LKPD tidak valid');
     if(el('#doc').getAttribute('contenteditable')=='true')toggleEdit();
@@ -1135,19 +1188,42 @@ function makeLKPDOffline(m){
   db.lkpd=L;if(m._hid){var hi=db.hist.find(function(x){return x.id==m._hid});if(hi)hi.lkpd=L}viewMode='lkpd';save();renderLKPD(L);updLkpdBar();toast('LKPD berhasil dibuat dari Modul Ajar!');
 }
 function renderLKPD(L){
-  if(L&&L.customHtml){el('#doc').innerHTML=L.customHtml;setTimeout(drawGuides,60);return}
+  L=L||{};
+  if(L.customHtml){el('#doc').innerHTML=L.customHtml;setTimeout(drawGuides,60);return}
   var keg=arr(L.kegiatan).map(function(k){
+    k=k||{};
     var tb=k.tabel&&k.tabel.kolom?'<table class="rt"><tr>'+arr(k.tabel.kolom).map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+arr(k.tabel.baris).map(function(r){return'<tr>'+arr(r).map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>':'';
-    var pqs=arr(k.pertanyaan),qs=pqs.length?'<div class="sub-h">Pertanyaan Penemuan</div><ol style="margin:.2rem 0 .6rem 1.2rem;padding:0">'+pqs.map(function(q){return'<li style="margin-bottom:.45rem">'+esc(q)+'<div style="border-bottom:1px dotted #94A3B8;height:1.3rem"></div></li>'}).join('')+'</ol>':'';
+    var pqs=arr(k.pertanyaan||k.soal||k.latihan),qs=pqs.length?'<div class="sub-h">Pertanyaan / Latihan</div><ol style="margin:.2rem 0 .6rem 1.2rem;padding:0">'+pqs.map(function(q){
+      var ops=q&&typeof q=='object'?arr(q.opsi):[];
+      return'<li style="margin-bottom:.45rem">'+esc(txt(q))+(ops.length?'<div style="margin-left:.8rem">'+ops.map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div>':'<div style="border-bottom:1px dotted #94A3B8;height:1.4rem"></div>')+'</li>';
+    }).join('')+'</ol>':'';
     var ks=k.kesimpulan?'<div class="sub-h">Menyimpulkan</div><p style="margin:.2rem 0 .8rem">'+esc(k.kesimpulan)+'</p>':'';
-    return'<div style="margin-top:1rem"><div class="sec-h">'+esc(k.judul)+'</div>'+(k.subjudul?'<div style="font-style:italic;font-weight:600;margin-bottom:.3rem">'+esc(k.subjudul)+'</div>':'')+(k.instruksi?'<p style="margin:.2rem 0 .45rem">'+esc(k.instruksi)+'</p>':'')+tb+qs+ks+'</div>';
+    return'<div style="margin-top:1rem"><div class="sec-h">'+esc(k.judul||'KEGIATAN')+'</div>'+(k.subjudul?'<div style="font-style:italic;font-weight:600;margin-bottom:.3rem">'+esc(k.subjudul)+'</div>':'')+(k.instruksi?'<p style="margin:.2rem 0 .45rem">'+esc(k.instruksi)+'</p>':'')+tb+qs+ks+'</div>';
   }).join('');
   var ka=L.kesimpulan_akhir&&L.kesimpulan_akhir.kolom?'<div class="sec-h">KESIMPULAN AKHIR</div><p style="margin:.2rem 0 .45rem">Setelah melakukan seluruh kegiatan, lengkapilah tabel berikut berdasarkan hasil penemuan kalian.</p><table class="rt"><tr>'+arr(L.kesimpulan_akhir.kolom).map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+arr(L.kesimpulan_akhir.baris).map(function(r){return'<tr>'+arr(r).map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>':'';
+  var latRaw=L.latihan||L.soal_latihan||L.evaluasi||L.soal;
+  var latHtml='';
+  if(latRaw){
+    var latSoal=Array.isArray(latRaw)?latRaw:arr(latRaw.soal||latRaw.pertanyaan||latRaw.daftar);
+    if(latSoal.length){
+      var latJud=(!Array.isArray(latRaw)&&latRaw.judul)?latRaw.judul:'LATIHAN SOAL';
+      var latIns=(!Array.isArray(latRaw)&&latRaw.instruksi)?'<p style="margin:.2rem 0 .45rem">'+esc(latRaw.instruksi)+'</p>':'';
+      latHtml='<div style="margin-top:1rem"><div class="sec-h">'+esc(latJud)+'</div>'+latIns+'<ol style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+latSoal.map(function(q){
+        var ops=q&&typeof q=='object'?arr(q.opsi):[];
+        return'<li style="margin-bottom:.65rem">'+esc(txt(q))+(ops.length?'<div style="margin-left:.8rem">'+ops.map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div>':'<div style="border-bottom:1px dotted #94A3B8;height:1.5rem"></div><div style="border-bottom:1px dotted #94A3B8;height:1.5rem"></div>')+'</li>';
+      }).join('')+'</ol></div>';
+    }
+  }
+  var extraHtml=arr(L.bagian_tambahan).map(function(b){
+    if(!b)return'';
+    var pts=arr(b.poin||b.daftar||b.soal);
+    return'<div style="margin-top:1rem"><div class="sec-h">'+esc(b.judul||'BAGIAN TAMBAHAN')+'</div>'+(b.isi?'<p style="margin:.2rem 0 .45rem">'+esc(b.isi)+'</p>':'')+(pts.length?li(pts):'')+'</div>';
+  }).join('');
   el('#doc').innerHTML='<div style="text-align:center;margin-bottom:1rem"><div style="font-weight:700;font-size:1.15rem">'+esc(L.judul)+'</div><div style="font-weight:600;font-size:1rem;color:var(--doc-ac)">'+esc(L.materi)+'</div></div>'
     +'<table class="id-tbl"><tr><td>Mata Pelajaran</td><td>:</td><td>'+esc(L.mapel)+'</td></tr><tr><td>Kelas</td><td>:</td><td>'+esc(L.kelas)+'</td></tr><tr><td>Materi</td><td>:</td><td>'+esc(L.materi)+'</td></tr>'+(L.kelompok?'<tr><td>Kelompok</td><td>:</td><td>............................................</td></tr>':'')+'<tr><td>Nama</td><td>:</td><td>....................................................................</td></tr></table>'
     +'<div class="sec-h">A. TUJUAN PEMBELAJARAN</div><p style="margin:.2rem 0">Setelah melakukan kegiatan pada LKPD ini, peserta didik diharapkan mampu:</p>'+li(L.tp)
     +'<div class="sec-h">PETUNJUK PENGERJAAN</div>'+li(L.petunjuk)
-    +keg+ka;
+    +keg+ka+latHtml+extraHtml+renderExtraKeys(L,['customHtml','judul','mapel','kelas','materi','tp','kelompok','petunjuk','kegiatan','kesimpulan_akhir','latihan','soal_latihan','evaluasi','soal','bagian_tambahan']);
   setTimeout(drawGuides,60);
 }
 function renderHist(){
