@@ -134,12 +134,31 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
       </div>
 
       <div class="card">
-        <h2>2. Opsi Penilaian, Soal &amp; Profil Lulusan</h2>
-        <label class="chk" style="margin-bottom:.65rem;font-weight:600">
+        <h2>2. Penilaian (Urut: Diagnostik → Proses → Formatif)</h2>
+        <div style="font-size:.82rem;font-weight:700;color:#1E3A8A;margin-bottom:.35rem">A. Asesmen Awal (Tes Diagnostik)</div>
+        <div class="fg" style="margin-bottom:.7rem">
+          <label class="f">Bentuk Tes Diagnostik
+            <select id="fJenisDiag" onchange="toggleOpsiPG()">
+              <option value="Pilihan Ganda">Pilihan Ganda (Kognitif Awal)</option>
+              <option value="Esai Singkat">Esai Singkat / Isian Prasyarat</option>
+              <option value="Benar - Salah">Benar – Salah</option>
+              <option value="Non-Kognitif">Kuesioner Minat &amp; Gaya Belajar</option>
+              <option value="Tanya Jawab Lisan">Tanya Jawab Lisan (Tanpa Soal)</option>
+            </select>
+          </label>
+          <label class="f" id="wrapNDiag">Jml Soal Diagnostik
+            <input id="fNDiag" type="number" min="1" max="15" value="3">
+          </label>
+        </div>
+
+        <div style="font-size:.82rem;font-weight:700;color:#1E3A8A;margin-bottom:.35rem">B. Asesmen Proses (Observasi)</div>
+        <label class="chk" style="margin-bottom:.7rem">
           <input type="checkbox" id="fKelompok" checked>
           Sertakan Penilaian Kelompok / LKPD &amp; Antar Teman
         </label>
-        <div class="fg" style="margin-bottom:.65rem">
+
+        <div style="font-size:.82rem;font-weight:700;color:#1E3A8A;margin-bottom:.35rem">C. Asesmen Akhir (Tes Formatif)</div>
+        <div class="fg" style="margin-bottom:.7rem">
           <label class="f">Jenis Soal Formatif
             <select id="fJenisForm" onchange="toggleOpsiPG()">
               <option value="Pilihan Ganda">Pilihan Ganda (PG)</option>
@@ -148,6 +167,9 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
               <option value="Benar - Salah">Benar – Salah</option>
             </select>
           </label>
+          <label class="f">Jml Soal Formatif
+            <input id="fNForm" type="number" min="1" max="15" value="5">
+          </label>
           <label class="f" id="wrapOpsiPG">Pilihan Jawaban PG
             <select id="fOpsiPG">
               <option value="5" selected>5 Pilihan (A–E)</option>
@@ -155,6 +177,10 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
               <option value="3">3 Pilihan (A–C)</option>
             </select>
           </label>
+        </div>
+
+        <div style="font-size:.82rem;font-weight:700;color:#1E3A8A;margin-bottom:.35rem">D. Remedial &amp; Pengayaan</div>
+        <div class="fg" style="margin-bottom:.7rem">
           <label class="f">Jenis Soal Remedial
             <select id="fJenisRem" onchange="toggleOpsiPG()">
               <option value="Pilihan Ganda">Pilihan Ganda (PG)</option>
@@ -162,11 +188,6 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
               <option value="Esai / Uraian">Esai / Uraian</option>
               <option value="Benar - Salah">Benar – Salah</option>
             </select>
-          </label>
-        </div>
-        <div class="fg">
-          <label class="f">Jml Soal Formatif
-            <input id="fNForm" type="number" min="1" max="15" value="5">
           </label>
           <label class="f">Jml Soal Remedial
             <input id="fNRem" type="number" min="1" max="15" value="5">
@@ -308,8 +329,9 @@ function setTab(t){
   if(t=='hist')renderHist();
 }
 function toggleOpsiPG(){
-  var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value;
-  el('#wrapOpsiPG').hidden=!(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0||jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0);
+  var jd=el('#fJenisDiag').value,jf=el('#fJenisForm').value,jr=el('#fJenisRem').value;
+  el('#wrapNDiag').hidden=(jd=='Tanya Jawab Lisan');
+  el('#wrapOpsiPG').hidden=!(jd.indexOf('Pilihan')>=0||jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0||jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0);
 }
 function syncFase(){
   var m=el('#fMapel').value;
@@ -382,14 +404,14 @@ function genOffline(){
   var mat=el('#fMateri').value.trim()||'Materi Pembelajaran';
   var mapel=el('#fMapel').value,kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
   var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),kel=el('#fKelompok').checked;
-  var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
+  var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
-  var huruf=nop==5?'A-E':nop==4?'A-D':'A-C';
   var dims=getDims();if(!dims.length)dims=['Penalaran Kritis'];
   var tps=tpRaw?tpRaw.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean):['Memahami konsep dasar '+mat+' secara mendalam.','Menerapkan konsep '+mat+' untuk menyelesaikan masalah kontekstual.','Menyimpulkan hasil eksplorasi dan diskusi mengenai '+mat+'.'];
   var abj=['A','B','C','D','E'].slice(0,nop);
-  var mkSoal=function(n,pfx,jns){var a=[];for(var i=1;i<=n;i++){if(jns=='Esai / Uraian')a.push({tanya:pfx+' (Esai) '+i+' tentang '+mat+'.',opsi:[],kunci:'Sesuaikan kunci uraian '+i});else if(jns=='Benar - Salah')a.push({tanya:pfx+' (Benar/Salah) '+i+': Pernyataan tentang '+mat+'.',opsi:['Benar','Salah'],kunci:'Benar'});else{var ops=abj.map(function(L){return L+'. Pilihan '+L});a.push({tanya:pfx+' ('+jns+') '+i+' tentang '+mat+'.',opsi:ops,kunci:jns=='PG Kompleks'?'A, C':'A'})}}return a};
+  var mkSoal=function(n,pfx,jns){var a=[];for(var i=1;i<=n;i++){if(jns=='Esai / Uraian'||jns=='Esai Singkat')a.push({tanya:pfx+' '+i+' tentang '+mat+'.',opsi:[],kunci:'Sesuaikan kunci jawaban '+i});else if(jns=='Non-Kognitif')a.push({tanya:'Pertanyaan kesiapan/minat '+i+' sebelum mempelajari '+mat+'.',opsi:['Sangat Siap / Tertarik','Cukup Siap','Perlu Bimbingan'],kunci:'-'});else if(jns=='Benar - Salah')a.push({tanya:pfx+' (Benar/Salah) '+i+': Pernyataan tentang '+mat+'.',opsi:['Benar','Salah'],kunci:'Benar'});else{var ops=abj.map(function(L){return L+'. Pilihan '+L});a.push({tanya:pfx+' ('+jns+') '+i+' tentang '+mat+'.',opsi:ops,kunci:jns=='PG Kompleks'?'A, C':'A'})}}return a};
+  var diagSoal=jd=='Tanya Jawab Lisan'?[]:mkSoal(nd,'Soal diagnostik prasyarat',jd);
   var mkUraian=function(n){var a=[];for(var i=1;i<=n;i++)a.push({tanya:'Soal analisis '+i+' penerapan '+mat+' dalam konteks nyata.',kunci:'Kunci jawaban soal '+i+' (sesuaikan).'});return a};
   var m={
     mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,waktu:waktu,model:model,kelompok:kel,
@@ -404,7 +426,7 @@ function genOffline(){
     lingkungan:{fisik:'Pengaturan tempat duduk mendukung diskusi dan interaksi.',virtual:'Pemanfaatan media digital/presentasi dan kuis formatif.',budaya:'Budaya rasa ingin tahu, saling menghargai, dan berpikir kritis.'},
     digital:['Media presentasi / simulasi konsep '+mat+'.','LKPD / lembar aktivitas terstruktur.','Tes formatif di akhir pembelajaran.'],
     pengalaman:{awal:['Pendidik membuka pelajaran dengan salam, doa, dan mengecek kesiapan murid.','Menyanyikan Lagu Indonesia Raya, menanyakan kabar, dan merefleksikan kesepakatan kelas.','Memberikan apersepsi kontekstual terkait '+mat+' dan menyampaikan tujuan pembelajaran.'],memahami:['Murid mengamati stimulus/masalah awal terkait '+mat+'.','Pendidik memberi pertanyaan pemantik untuk menggali dugaan awal murid.'],mengaplikasi:[desc?'Skenario pembelajaran: '+desc:'Murid mengerjakan aktivitas/LKPD dan menganalisis permasalahan '+mat+'.','Pendidik memberikan scaffolding dan memfasilitasi presentasi/verifikasi hasil.'],merefleksi:['Murid menyusun kesimpulan konsep '+mat+' dan merefleksikan proses belajarnya.','Pendidik memberi penguatan dan meluruskan miskonsepsi.'],penutup:['Menyimpulkan materi '+mat+' bersama-sama dan mengerjakan tes formatif.','Memberikan umpan balik, tindak lanjut, serta menutup dengan doa dan salam.']},
-    asesmen:{awal:{bentuk:'Tanya jawab lisan & apersepsi',deskripsi:'Mengukur kesiapan awal murid sebelum mempelajari '+mat+'.',kegiatan:['Menjawab pertanyaan pemantik','Mengaitkan pengetahuan prasyarat']},proses:{bentuk:'Observasi aktivitas & hasil kerja',deskripsi:'Menilai keaktifan, ketepatan analisis, dan kerja sama selama kegiatan inti.',kegiatan:['Mengikuti eksplorasi','Mengerjakan latihan/LKPD','Menyampaikan pendapat']},akhir:{bentuk:'Tes tertulis individu ('+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' '+nop+' pilihan':'')+', '+nf+' soal)',deskripsi:'Mengukur ketercapaian tujuan pembelajaran '+mat+'.',soal:mkSoal(nf,'Soal formatif',jf)}},
+    asesmen:{awal:{bentuk:jd=='Tanya Jawab Lisan'?'Tanya jawab lisan & apersepsi':'Tes diagnostik awal ('+jd+', '+nd+' soal)',deskripsi:'Mengukur kesiapan dan pengetahuan prasyarat murid sebelum mempelajari '+mat+'.',kegiatan:['Mengidentifikasi pengetahuan prasyarat','Memetakan kesiapan belajar murid'],soal:diagSoal},proses:{bentuk:'Observasi aktivitas & hasil kerja',deskripsi:'Menilai keaktifan, ketepatan analisis, dan kerja sama selama kegiatan inti.',kegiatan:['Mengikuti eksplorasi','Mengerjakan latihan/LKPD','Menyampaikan pendapat']},akhir:{bentuk:'Tes tertulis individu ('+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' '+nop+' pilihan':'')+', '+nf+' soal)',deskripsi:'Mengukur ketercapaian tujuan pembelajaran '+mat+'.',soal:mkSoal(nf,'Soal formatif',jf)}},
     remedial:{kegiatan:'Pembelajaran ulang bertahap melalui bimbingan dan latihan soal terstruktur ('+jr+').',soal:mkSoal(nr,'Soal remedial',jr)},
     pengayaan:{kegiatan:'Pemecahan masalah kontekstual tingkat lanjut terkait '+mat+'.',soal:mkUraian(np)}
   };
@@ -496,7 +518,10 @@ function genAI(){
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API');setTab('set');return}
   var mapel=el('#fMapel').value,kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
   var tp=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),kel=el('#fKelompok').checked;
+  var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
+  var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
+  var huruf=nop==5?'A-E':nop==4?'A-D':'A-C';
   var dims=getDims();if(!dims.length)dims=['Penalaran Kritis'];
 
   var btn=el('#btnGen');btn.disabled=true;btn.textContent='Menyusun modul…';
@@ -504,6 +529,7 @@ function genAI(){
     +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+'\n'+(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
     +(tp?'- Tujuan Pembelajaran yang diminta guru: '+tp+'\n':'- Rumuskan 3-4 Tujuan Pembelajaran yang terukur.\n')
     +'- Dimensi Profil Lulusan: '+dims.join(', ')+'\n'
+    +'- Asesmen Awal (Tes Diagnostik): '+(jd=='Tanya Jawab Lisan'?'Tanya jawab lisan tanpa soal tertulis (array soal [])':nd+' soal diagnostik prasyarat jenis '+jd+(jd.indexOf('Pilihan')>=0?' dengan '+nop+' pilihan ('+huruf+')':''))+'\n'
     +'- Asesmen Akhir: '+nf+' soal jenis '+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jf=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
     +'- Remedial: '+nr+' soal jenis '+jr+(jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jr=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
     +'- Pengayaan: '+np+' soal Uraian\n\n'
@@ -516,7 +542,7 @@ function genAI(){
     +'"kemitraan":"...","lingkungan":{"fisik":"...","virtual":"...","budaya":"..."},'
     +'"digital":["..."],'
     +'"pengalaman":{"awal":["..."],"memahami":["..."],"mengaplikasi":["..."],"merefleksi":["..."],"penutup":["..."]},'
-    +'"asesmen":{"awal":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"proses":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"akhir":{"bentuk":"Tes tertulis individu ('+jf+')","deskripsi":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ...","E. ..."],"kunci":"A"}]}},'
+    +'"asesmen":{"awal":{"bentuk":"...","deskripsi":"...","kegiatan":["..."],"soal":[{"tanya":"...","opsi":["..."],"kunci":"..."}]},"proses":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"akhir":{"bentuk":"Tes tertulis individu ('+jf+')","deskripsi":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ...","E. ..."],"kunci":"A"}]}},'
     +'"remedial":{"kegiatan":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ..."],"kunci":"A"}]},'
     +'"pengayaan":{"kegiatan":"...","soal":[{"tanya":"...","kunci":"..."}]}}';
 
@@ -582,12 +608,14 @@ function renderDoc(m){
     +'<div class="sub-h">Format Lembar Penilaian Antar Teman</div><p style="font-size:.85rem">Nama Penilai: ................................ · Kelompok: ................ · Teman Dinilai: ................................</p>'
     +'<table class="rt"><tr><th>No</th><th>Aspek</th><th style="width:90px">Skor (1–4)</th></tr><tr><td>1</td><td>Partisipasi</td><td></td></tr><tr><td>2</td><td>Tanggung jawab</td><td></td></tr><tr><td>3</td><td>Kerja sama</td><td></td></tr><tr><td>4</td><td>Menghargai pendapat</td><td></td></tr><tr><td>5</td><td>Kontribusi terhadap LKPD</td><td></td></tr><tr><td>6</td><td>Membantu teman</td><td></td></tr><tr><td colspan="2"><b>Jumlah Skor / Nilai = (Skor / 24) × 100</b></td><td></td></tr></table>'+ttdGuru+'</div>'):'';
 
+  var sd=(m.asesmen&&m.asesmen.awal&&m.asesmen.awal.soal)||[];
   var sf=(m.asesmen&&m.asesmen.akhir&&m.asesmen.akhir.soal)||[];
   var sr=(m.remedial&&m.remedial.soal)||[];
   var sp=(m.pengayaan&&m.pengayaan.soal)||[];
 
+  var diagHtml=sd.length?sd.map(function(q,i){return'<div style="margin:.4rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+((q.opsi&&q.opsi.length)?'<div style="margin-left:1rem">'+q.opsi.map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div>':'')+'</div>'}).join('')+'<p style="font-size:.84rem"><b>Kunci / Catatan Diagnostik:</b> '+sd.map(function(q,i){return(i+1)+'. '+esc(q.kunci||'-')}).join(' · ')+'</p>':'';
   var soalFormHtml='<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">ASESMEN PEMBELAJARAN</div>'
-    +'<div class="sub-h">1. Asesmen Awal (Diagnostik)</div><p><b>Bentuk:</b> '+esc(m.asesmen.awal.bentuk)+'</p><p>'+esc(m.asesmen.awal.deskripsi)+'</p>'+ul(m.asesmen.awal.kegiatan)
+    +'<div class="sub-h">1. Asesmen Awal (Tes Diagnostik'+(sd.length?' — '+sd.length+' Soal':'')+')</div><p><b>Bentuk:</b> '+esc(m.asesmen.awal.bentuk)+'</p><p>'+esc(m.asesmen.awal.deskripsi)+'</p>'+ul(m.asesmen.awal.kegiatan)+diagHtml
     +'<div class="sub-h">2. Asesmen Proses</div><p><b>Bentuk:</b> '+esc(m.asesmen.proses.bentuk)+'</p><p>'+esc(m.asesmen.proses.deskripsi)+'</p>'+ul(m.asesmen.proses.kegiatan)
     +'<div class="sub-h">3. Asesmen Akhir (Tes Formatif — '+sf.length+' Soal)</div><p>'+esc(m.asesmen.akhir.deskripsi)+'</p>'
     +sf.map(function(q,i){return'<div style="margin:.45rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+'<div style="margin-left:1rem">'+(q.opsi||[]).map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div></div>'}).join('')
