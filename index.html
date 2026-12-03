@@ -51,7 +51,8 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 .rt tr:nth-child(even) td{background:color-mix(in srgb,var(--doc-ac) 8%,#fff)}
 .ttd{display:flex;justify-content:space-between;margin-top:1.5rem;gap:2rem;page-break-inside:avoid;font-size:.9rem}
 .ttd-sp{height:3.2rem}
-.pb-brk{page-break-before:always;margin-top:1.4rem;padding-top:1rem;border-top:1px dashed #CBD5E1}
+.pb-brk{page-break-before:always}
+@media screen{.pb-brk{margin-top:1.4rem;padding-top:1rem;border-top:1px dashed #CBD5E1}}
 .hist-item{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--ln);font-size:.84rem}
 .hist-item:last-child{border-bottom:0}
 #toast{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:.55rem 1.1rem;border-radius:99px;font-size:.88rem;z-index:50;display:none}
@@ -83,12 +84,12 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 .ai-in input{flex:1;min-height:2.4rem;padding:.4rem .7rem;font-size:.88rem;border-radius:.7rem}
 .ai-in button{min-height:2.4rem;padding:.4rem .85rem;font-size:.86rem;border-radius:.7rem}
 @media print{
-  .noprint,.top,#toast,#welcome,#pageGuides,#aiBtn,#aiBox{display:none!important}
+  .noprint,.top,#toast,#welcome,#pageGuides,.pg-band,.pg-num,#aiBtn,#aiBox{display:none!important}
   body{background:#fff;font-size:10.5pt;line-height:1.4}
   .wrap{display:block;padding:0;max-width:none}
   .doc-stage{zoom:1!important;width:auto!important}
   .doc-wrap{border:0!important;box-shadow:none!important;padding:0!important;width:auto!important;min-height:0!important}
-  .pb-brk{border-top:0;margin-top:0;padding-top:0}
+  .pb-brk{border-top:0!important;margin-top:0!important;padding-top:0!important}
   .rpp-ban .b1,.rpp-ban .b2,.rt th,.rt tr:nth-child(even) td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table,tr{page-break-inside:avoid}
 }
@@ -449,6 +450,8 @@ function applyStyle(){
   setTimeout(drawGuides,60);
 }
 addEventListener('resize',applyStyle);
+addEventListener('beforeprint',function(){var g=el('#pageGuides');if(g)g.style.display='none'});
+addEventListener('afterprint',function(){var g=el('#pageGuides');if(g)g.style.display=''});
 function saveStyle(){
   db.prn.font=el('#dFont').value;db.prn.clr=el('#dClr').value;
   save();applyStyle();
@@ -482,7 +485,9 @@ function doPrint(){
   var p=db.prn,sz=p.sz=='A4'?'A4 '+p.or:(p.or=='landscape'?'330mm 215mm':'215mm 330mm');
   var e=document.getElementById('pg');if(!e){e=document.createElement('style');e.id='pg';document.head.appendChild(e)}
   e.textContent='@page{size:'+sz+';margin:'+p.mt+'mm '+p.mr+'mm '+p.mb+'mm '+p.ml+'mm;@bottom-right{content:"Hal. " counter(page);font-size:8.5pt;color:#475569;}}';
+  var g=el('#pageGuides');if(g)g.style.display='none';
   try{window.print()}catch(err){}
+  setTimeout(function(){if(g)g.style.display=''},500);
   if(window.self!==window.top)toast('Jika dialog cetak tidak muncul di pratinjau, gunakan Unduh Word (.doc) atau buka di browser / GitHub Pages.');
 }
 function dlWord(){
