@@ -87,11 +87,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         <h2>1. Materi &amp; Tujuan Pembelajaran</h2>
         <div class="fg">
           <label class="f">Mata Pelajaran
-            <select id="fMapel" onchange="syncFase()">
-              <option value="Matematika Umum">Matematika Umum</option>
-              <option value="Matematika Tingkat Lanjut">Matematika Tingkat Lanjut</option>
-              <option value="Kimia">Kimia</option>
-            </select>
+            <input id="fMapel" value="Matematika Umum" placeholder="Mis. Matematika, Kimia, Biologi, Ekonomi">
           </label>
           <label class="f">Kelas
             <input id="fKelas" value="XII">
@@ -117,7 +113,10 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         <label class="f">Tujuan Pembelajaran (TP)
           <textarea id="fTP" placeholder="Tuliskan TP Anda di sini (atau kosongkan agar AI merumuskan otomatis berdasarkan Materi)"></textarea>
         </label>
-        <br>
+      </div>
+
+      <div class="card">
+        <h2>2. Model &amp; Metode Pembelajaran</h2>
         <label class="f">Model / Metode Pembelajaran
           <select id="fModel">
             <option value="Guided Discovery Learning">Guided Discovery Learning (Penemuan Terbimbing)</option>
@@ -134,7 +133,12 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
       </div>
 
       <div class="card">
-        <h2>2. Penilaian (Urut: Diagnostik → Proses → Formatif)</h2>
+        <h2>3. Dimensi Profil Lulusan</h2>
+        <div id="dimBox" class="chk-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Penilaian (Diagnostik → Proses → Formatif)</h2>
         <div style="font-size:.82rem;font-weight:700;color:#1E3A8A;margin-bottom:.35rem">A. Asesmen Awal (Tes Diagnostik)</div>
         <div class="fg" style="margin-bottom:.7rem">
           <label class="f">Bentuk Tes Diagnostik
@@ -198,10 +202,6 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
             <input id="fNPeng" type="number" min="1" max="15" value="5">
           </label>
         </div>
-        <br>
-        <div style="font-size:.82rem;color:var(--mu);font-weight:600">Dimensi Profil Lulusan:</div>
-        <div id="dimBox" class="chk-grid"></div>
-        <br>
         <div class="row">
           <button id="btnGen" class="b" style="flex:2" onclick="genAI()">Generate dengan AI</button>
           <button class="b g" style="flex:1" onclick="genOffline()">Draf Tanpa AI</button>
@@ -210,7 +210,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
       </div>
 
       <div class="card">
-        <h2>3. Kertas, Font &amp; Warna</h2>
+        <h2>5. Kertas, Font &amp; Warna</h2>
         <div class="fg" style="grid-template-columns:1fr 1fr">
           <label class="f">Jenis Font
             <select id="dFont" onchange="saveStyle()">
@@ -335,11 +335,7 @@ function toggleOpsiPG(){
   el('#wrapNDiag').hidden=(jd=='Tanya Jawab Lisan');
   el('#wrapOpsiPG').hidden=!(jd.indexOf('Pilihan')>=0||jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0||jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0);
 }
-function syncFase(){
-  var m=el('#fMapel').value;
-  el('#fKelas').value=(m=='Kimia'?'X':'XII');
-  el('#fFase').value=(m=='Kimia'?'E':'F');
-}
+
 function initUI(){
   el('#dimBox').innerHTML=DIMS.map(function(d,i){
     var chk=(d=='Penalaran Kritis'||d=='Kolaborasi')?'checked':'';
@@ -404,7 +400,7 @@ function dlWord(){
 }
 function genOffline(){
   var mat=el('#fMateri').value.trim()||'Materi Pembelajaran';
-  var mapel=el('#fMapel').value,kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
+  var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
   var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
@@ -518,7 +514,7 @@ function genAI(){
   var mat=el('#fMateri').value.trim();
   if(!mat){toast('Isi Materi Pokok terlebih dahulu');return}
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API');setTab('set');return}
-  var mapel=el('#fMapel').value,kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
+  var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
   var tp=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
