@@ -847,13 +847,14 @@ function callGeminiJSON(prompt,tries){
     var raw=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text;
     if(!raw)throw new Error((d&&d.error&&d.error.message)||'Respons kosong');
     raw=raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
+    var norm=function(v){return Array.isArray(v)?(v[0]||{}):v};
     try{
-      return JSON.parse(raw);
+      return norm(JSON.parse(raw));
     }catch(e1){
       var sIdx=raw.indexOf('{'),eIdx=raw.lastIndexOf('}');
       if(sIdx>=0&&eIdx>sIdx){
         var cleaned=raw.slice(sIdx,eIdx+1).replace(/,\s*([}\]])/g,'$1');
-        try{return JSON.parse(cleaned);}catch(e2){}
+        try{return norm(JSON.parse(cleaned));}catch(e2){}
       }
       if(tries>0)return callGeminiJSON(prompt,tries-1);
       throw e1;
@@ -1045,18 +1046,24 @@ function fixModul(){
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key untuk perbaikan AI');setTab('set','api');return}
   var btn=el('#btnFixMod');btn.disabled=true;btn.textContent='Memperbaiki…';
   var cleanM=Object.assign({},m);delete cleanM.customHtml;delete cleanM._hid;
-  var prompt='Perbaiki Rencana Pembelajaran Mendalam (Modul Ajar) berikut dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) sesuai arahan guru.\n'
-    +'Arahan perbaikan dari guru: '+req+'\n\n'
+  var prompt='Anda adalah asisten kurikulum. Tugas Anda adalah MEMPERBAIKI / MEMODIFIKASI isi Modul Ajar di bawah ini sesuai arahan guru.\n'
+    +'ARAHAN PERBAIKAN WAJIB DITERAPKAN: '+req+'\n\n'
     +'Data Modul Ajar saat ini:\n'+JSON.stringify(cleanM)+'\n\n'
-    +'Pertahankan struktur JSON persis seperti data di atas. PENTING: Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX $...$.';
+    +'ATURAN PENTING:\n'
+    +'1. WAJIB ubah dan perbarui isi bagian yang relevan (TP, pengalaman belajar, contoh, soal asesmen/remedial/pengayaan, dll.) agar benar-benar mencerminkan arahan guru di atas. JANGAN sekadar menyalin ulang data lama tanpa perubahan.\n'
+    +'2. Pertahankan nama key/struktur JSON yang sama persis, kembalikan berupa 1 objek JSON VALID (bukan array, tanpa markdown code fence).\n'
+    +'3. Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX $...$.';
   callGeminiJSON(prompt,1).then(function(NM){
     btn.disabled=false;btn.textContent='Perbaiki Modul dengan AI';
+    if(!NM||typeof NM!='object')throw new Error('Format hasil perbaikan tidak valid');
+    if(el('#doc').getAttribute('contenteditable')=='true')toggleEdit();
+    delete NM.customHtml;
     NM.namaFile=m.namaFile;NM.mapel=NM.mapel||m.mapel;NM.kelas=NM.kelas||m.kelas;NM.fase=NM.fase||m.fase;NM.smt=NM.smt||m.smt;
     NM.materi=NM.materi||m.materi;NM.jp=m.jp;NM.mnt=m.mnt;NM.waktu=NM.waktu||m.waktu;NM.model=NM.model||m.model;NM.desc=m.desc;
     NM.obsDim=m.obsDim;NM.kelompok=m.kelompok;NM.antar=m.antar;NM.pres=m.pres;NM._hid=m._hid;
     db.cur=NM;
     if(NM._hid){var hi=db.hist.find(function(x){return x.id==NM._hid});if(hi)hi.data=NM}
-    viewMode='mod';save();fillFormFromMod(NM);renderDoc(NM);updLkpdBar();el('#modFixInp').value='';toast('Modul ajar berhasil diperbaiki!');
+    viewMode='mod';save();fillFormFromMod(NM);renderDoc(NM);updLkpdBar();el('#modFixInp').value='';toast('Modul ajar berhasil diperbaiki sesuai arahan!');
   }).catch(function(err){
     btn.disabled=false;btn.textContent='Perbaiki Modul dengan AI';
     toast('Gagal memperbaiki modul: '+(err.message||'coba lagi'));
@@ -1068,17 +1075,23 @@ function fixLKPD(){
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key untuk perbaikan AI');setTab('set','api');return}
   var btn=el('#btnFixLkpd');btn.disabled=true;btn.textContent='Memperbaiki…';
   var cleanL=Object.assign({},L);delete cleanL.customHtml;
-  var prompt='Perbaiki LKPD berikut dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) sesuai arahan guru.\n'
-    +'Arahan perbaikan dari guru: '+req+'\n\n'
+  var prompt='Anda adalah asisten penyusun LKPD. Tugas Anda adalah MEMPERBAIKI / MEMODIFIKASI isi LKPD di bawah ini sesuai arahan guru.\n'
+    +'ARAHAN PERBAIKAN WAJIB DITERAPKAN: '+req+'\n\n'
     +'Data LKPD saat ini:\n'+JSON.stringify(cleanL)+'\n\n'
-    +'Pertahankan struktur JSON persis seperti: {"judul":"...","petunjuk":["..."],"kegiatan":[{"judul":"...","subjudul":"...","instruksi":"...","tabel":{"kolom":["..."],"baris":[["..."]]},"pertanyaan":["..."],"kesimpulan":"..."}],"kesimpulan_akhir":{"kolom":["..."],"baris":[["..."]]}}.\n'
-    +'PENTING: Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √) dan JANGAN gunakan sintaks LaTeX $...$.';
+    +'ATURAN PENTING:\n'
+    +'1. WAJIB ubah dan perbarui bagian yang diminta (judul, petunjuk, kegiatan, tabel, pertanyaan, atau kesimpulan) agar benar-benar menerapkan arahan guru di atas. JANGAN menyalin ulang data lama tanpa perubahan.\n'
+    +'2. Kembalikan 1 objek JSON VALID (bukan array, tanpa markdown code fence) dengan struktur: {"judul":"...","petunjuk":["..."],"kegiatan":[{"judul":"...","subjudul":"...","instruksi":"...","tabel":{"kolom":["..."],"baris":[["..."]]},"pertanyaan":["..."],"kesimpulan":"..."}],"kesimpulan_akhir":{"kolom":["..."],"baris":[["..."]]}}.\n'
+    +'3. Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √) dan JANGAN gunakan sintaks LaTeX $...$.';
   callGeminiJSON(prompt,1).then(function(NL){
     btn.disabled=false;btn.textContent='Perbaiki LKPD dengan AI';
-    NL.mapel=L.mapel;NL.kelas=L.kelas;NL.materi=L.materi;NL.tp=NL.tp||L.tp;NL.kelompok=L.kelompok;
+    if(!NL||typeof NL!='object')throw new Error('Format hasil perbaikan LKPD tidak valid');
+    if(el('#doc').getAttribute('contenteditable')=='true')toggleEdit();
+    delete NL.customHtml;
+    NL.judul=NL.judul||L.judul;NL.mapel=L.mapel;NL.kelas=L.kelas;NL.materi=L.materi;NL.tp=NL.tp||L.tp;NL.kelompok=L.kelompok;
+    NL.kegiatan=Array.isArray(NL.kegiatan)&&NL.kegiatan.length?NL.kegiatan:L.kegiatan;
     db.lkpd=NL;
     if(db.cur&&db.cur._hid){var hi=db.hist.find(function(x){return x.id==db.cur._hid});if(hi)hi.lkpd=NL}
-    viewMode='lkpd';save();renderLKPD(NL);updLkpdBar();el('#lkpdFixInp').value='';toast('LKPD berhasil diperbaiki!');
+    viewMode='lkpd';save();renderLKPD(NL);updLkpdBar();el('#lkpdFixInp').value='';toast('LKPD berhasil diperbaiki sesuai arahan!');
   }).catch(function(err){
     btn.disabled=false;btn.textContent='Perbaiki LKPD dengan AI';
     toast('Gagal memperbaiki LKPD: '+(err.message||'coba lagi'));
@@ -1178,7 +1191,7 @@ function sendAI(ev){
   if(ev)ev.preventDefault();
   var inp=el('#aiInp'),q=inp.value.trim();if(!q)return;
   inp.value='';aiMsgs.push({r:'u',t:q});
-  if(!db.cfg.key){aiMsgs.push({r:'b',t:'Untuk mengobrol bebas dengan OptimatikAI, isi dulu Gemini API Key di tab Identitas & API.'});renderAI();return}
+  if(!db.cfg.key){aiMsgs.push({r:'b',t:'Untuk mengobrol bebas dengan OptimatikAI, isi dulu Gemini API Key di Pengaturan > API Key.'});renderAI();return}
   aiMsgs.push({r:'b',t:'Mengetik…'});renderAI();
   var m=db.cur||{},ctx='Kamu adalah OptimatikAI, asisten cerdas untuk guru Indonesia (Bahasa Indonesia, ramah, jelas, praktis). Konteks modul yang sedang dibuka: Mapel='+(m.mapel||'-')+', Kelas='+(m.kelas||'-')+', Fase='+(m.fase||'-')+', Materi='+(m.materi||'-')+', Model='+(m.model||'-')+'.';
   var hist=aiMsgs.slice(-11,-1).map(function(x){return(x.r=='u'?'Guru: ':'OptimatikAI: ')+x.t}).join('\n');
