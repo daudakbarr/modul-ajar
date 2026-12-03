@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Generator RPP / Modul Ajar Mendalam</title>
+<title>Generator Modul Ajar Mendalam · Daud Akbar, M.Pd</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#F4F7FB;--sf:#fff;--tx:#0F172A;--mu:#64748B;--ln:#E2E8F0;--pr:#2563EB;--ac:#EA580C;--ok:#10B981;--wr:#EF4444;--r:14px}
@@ -51,17 +51,22 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 .rt tr:nth-child(even) td{background:color-mix(in srgb,var(--doc-ac) 8%,#fff)}
 .ttd{display:flex;justify-content:space-between;margin-top:1.5rem;gap:2rem;page-break-inside:avoid;font-size:.9rem}
 .ttd-sp{height:3.2rem}
-.pb-brk{page-break-before:always;margin-top:1.6rem;padding-top:1.2rem;border-top:2px dashed #94A3B8;position:relative}
-.pb-brk::before{content:'Halaman Baru (Lampiran)';position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#EFF6FF;color:#1E40AF;border:1px solid #93C5FD;font-size:.7rem;font-weight:700;padding:1px 10px;border-radius:99px}
-.doc-stage{position:relative;margin:0 auto}
-#pageGuides{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.pg-line{position:absolute;left:0;right:0;border-top:2px dashed #EF4444;display:flex;justify-content:flex-end;padding-right:10px}
-.pg-line span{transform:translateY(-50%);background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5;font-size:.7rem;font-weight:700;padding:1px 9px;border-radius:99px}
+.pb-brk{page-break-before:always;margin-top:1.4rem;padding-top:1rem;border-top:1px dashed #CBD5E1}
 .hist-item{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--ln);font-size:.84rem}
 .hist-item:last-child{border-bottom:0}
 #toast{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:.55rem 1.1rem;border-radius:99px;font-size:.88rem;z-index:50;display:none}
+#welcome{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 20% 20%,rgba(59,130,246,.35),transparent 45%),linear-gradient(135deg,#0F172A 0%,#1E3A8A 55%,#2563EB 100%);display:flex;align-items:center;justify-content:center;padding:18px}
+#welcome[hidden]{display:none}
+.wl-card{background:#fff;border-radius:1.5rem;padding:2.1rem 1.8rem;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.wl-av{width:4.8rem;height:4.8rem;border-radius:50%;background:linear-gradient(135deg,#1E3A8A,#3B82F6);color:#fff;font-weight:800;font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;border:3px solid #DBEAFE;box-shadow:0 8px 22px rgba(37,99,235,.25)}
+.wl-tag{display:inline-block;background:#EFF6FF;color:#1D4ED8;padding:.22rem .8rem;border-radius:99px;font-size:.76rem;font-weight:700;margin-bottom:.6rem}
+.wl-dev{background:#F8FAFC;border:1px solid var(--ln);border-radius:.9rem;padding:.75rem 1rem;margin:.9rem 0 1.2rem;font-size:.85rem}
+.doc-stage{position:relative}
+#pageGuides{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.pg-band{position:absolute;left:0;right:0;border-top:1.5px dashed #94A3B8;border-bottom:1.5px dashed #94A3B8;background:rgba(241,245,249,.85);display:flex;align-items:center;justify-content:center}
+.pg-band span{background:#fff;color:#1E3A8A;border:1px solid #CBD5E1;font-size:.72rem;font-weight:700;padding:1px 10px;border-radius:99px}
 @media print{
-  .noprint,.top,#toast,#pageGuides,.pb-brk::before{display:none!important}
+  .noprint,.top,#toast,#welcome,#pageGuides{display:none!important}
   body{background:#fff;font-size:10.5pt;line-height:1.4}
   .wrap{display:block;padding:0;max-width:none}
   .doc-wrap{border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}
@@ -70,8 +75,18 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
   table,tr{page-break-inside:avoid}
 }
 </style></head><body>
+<div id="welcome" class="noprint">
+  <div class="wl-card">
+    <div class="wl-av">DA</div>
+    <div class="wl-tag">Pembelajaran Mendalam · Kurikulum Merdeka</div>
+    <h1 style="margin:0 0 .35rem;font-size:1.55rem;color:#0F172A">Selamat Datang!</h1>
+    <p style="margin:0;color:var(--mu);font-size:.9rem">Aplikasi <b>Generator Modul Ajar Mendalam &amp; LKPD Otomatis</b> siap cetak F4/A4 dan unduh Word.</p>
+    <div class="wl-dev">Dikembangkan oleh <b>Daud Akbar, M.Pd</b><div style="color:var(--mu);font-size:.78rem;margin-top:.2rem">Semoga bermanfaat dan menjadi amal jariyah dalam mencerdaskan anak bangsa.</div></div>
+    <button class="b" style="width:100%;padding:.75rem 1rem;font-size:1rem" onclick="startApp()">Mulai Membuat Modul →</button>
+  </div>
+</div>
 <header class="top noprint">
-  <div><h1>Generator Modul Ajar Mendalam</h1><small>Otomatis berbantuan Gemini AI · Siap Simpan PDF (F4 / A4)</small></div>
+  <div><h1>Generator Modul Ajar Mendalam</h1><small>Otomatis berbantuan Gemini AI · Dikembangkan oleh <b>Daud Akbar, M.Pd</b></small></div>
   <div class="row">
     <button class="b g" id="btnEdit" onclick="toggleEdit()">Edit Teks</button>
     <button class="b" style="background:#059669" onclick="dlWord()">Unduh Word (.doc)</button>
@@ -366,24 +381,26 @@ function updLogoPrev(){
   el('#prevProv').hidden=!lp;el('#phProv').hidden=!!lp;el('#delProv').hidden=!lp;if(lp)el('#prevProv').src=lp;
   el('#prevSek').hidden=!ls;el('#phSek').hidden=!!ls;el('#delSek').hidden=!ls;if(ls)el('#prevSek').src=ls;
 }
+function startApp(){el('#welcome').hidden=true;drawGuides()}
 function paperDims(){
   var p=db.prn,w=p.sz=='A4'?(p.or=='landscape'?297:210):(p.or=='landscape'?330:215),h=p.sz=='A4'?(p.or=='landscape'?210:297):(p.or=='landscape'?215:330);
   return{w:w,h:h,pw:Math.max(80,w-p.ml-p.mr),ph:Math.max(80,h-p.mt-p.mb)};
 }
 function drawGuides(){
   var d=el('#doc'),g=el('#pageGuides');if(!d||!g)return;
-  var dm=paperDims(),pxPerMm=3.7795,pageH=dm.ph*pxPerMm,padTop=(db.prn.mt||0)*pxPerMm,padBot=(db.prn.mb||0)*pxPerMm;
+  var dm=paperDims(),pxPerMm=3.7795,pageH=dm.ph*pxPerMm,padTop=(db.prn.mt||0)*pxPerMm,padBot=(db.prn.mb||0)*pxPerMm,bandH=Math.max(16,Math.round((db.prn.mt+db.prn.mb)*1.2));
   var brks=Array.from(d.querySelectorAll('.pb-brk')).map(function(b){return b.offsetTop});
   brks.push(d.scrollHeight-padBot);
   var html='',pg=1,segStart=padTop;
   brks.forEach(function(segEnd,idx){
     var y=segStart+pageH;
     while(y<segEnd-20){
-      html+='<div class="pg-line" style="top:'+Math.round(y)+'px"><span>Batas Kertas '+esc(db.prn.sz)+' · Hal '+pg+' → '+(pg+1)+'</span></div>';
+      html+='<div class="pg-band" style="top:'+Math.round(y-bandH/2)+'px;height:'+bandH+'px"><span>Batas Margin '+esc(db.prn.sz)+' · Akhir Hal '+pg+' / Awal Hal '+(pg+1)+'</span></div>';
       pg++;
       y+=pageH;
     }
     if(idx<brks.length-1){
+      html+='<div class="pg-band" style="top:'+Math.round(segEnd-4)+'px;height:18px"><span>Batas Margin '+esc(db.prn.sz)+' · Akhir Hal '+pg+' / Awal Hal '+(pg+1)+'</span></div>';
       pg++;
       segStart=segEnd;
     }
@@ -391,10 +408,9 @@ function drawGuides(){
   g.innerHTML=html;
 }
 function applyStyle(){
-  var d=el('#doc'),st=el('#docStage'),p=db.prn,dm=paperDims();
+  var d=el('#doc'),p=db.prn;
   d.style.fontFamily=p.font;
   d.style.setProperty('--doc-ac',p.clr);
-  if(st)st.style.maxWidth=Math.round(dm.w*3.7795)+'px';
   d.style.padding=p.mt+'mm '+p.mr+'mm '+p.mb+'mm '+p.ml+'mm';
   setTimeout(drawGuides,60);
 }
