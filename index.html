@@ -28,6 +28,12 @@ button.d{background:#fff;color:var(--wr);border:1px solid var(--wr)}
 .pills{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}.pills[hidden]{display:none}
 .pills button{border:1px solid var(--ln);background:#fff;color:var(--pr);border-radius:99px;padding:.35rem .85rem;font:inherit;font-size:.82rem;cursor:pointer}
 .pills button.on{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
+.main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.9rem}
+.main-tabs button{border:1.5px solid var(--ln);background:#fff;color:var(--pr);border-radius:12px;padding:.68rem .85rem;font:inherit;font-size:.94rem;font-weight:700;cursor:pointer;text-align:center;box-shadow:0 2px 6px rgba(15,23,42,.05);transition:all .15s}
+.main-tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr);box-shadow:0 4px 12px rgba(29,78,216,.25)}
+.btn-set{border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:.45rem 1rem;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;transition:all .15s}
+.btn-set:hover{background:rgba(255,255,255,.26)}
+.btn-set.on{background:#fff;color:#1E3A8A;border-color:#fff;font-weight:700}
 .doc-wrap{--doc-ac:#EA580C;background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:10mm 15mm 12mm 15mm;font-size:10.5pt;line-height:1.4;box-shadow:0 6px 24px rgba(15,23,42,.06);min-height:700px}
 .doc-wrap[contenteditable="true"]{outline:2px dashed var(--pr);outline-offset:4px}
 .kop-top{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;border-bottom:3px double #0F172A;padding-bottom:8px;margin-bottom:14px}
@@ -114,17 +120,17 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 </div>
 <header class="top noprint">
   <div class="hd-brand"><div class="hd-av"><img id="hdFoto" hidden alt="Pengembang"><span id="hdInit">DA</span></div><div><h1>Generator Modul Ajar Mendalam</h1><small>Otomatis berbantuan Gemini AI · Dikembangkan oleh <b>Daud Akbar, M.Pd</b></small></div></div>
-  <div class="row">
+  <div class="row" style="gap:.55rem">
+    <button id="tSet" class="btn-set" onclick="setTab('set')">⚙ Pengaturan</button>
     <button class="b o" onclick="askNewModule()">+ Modul Baru</button>
   </div>
 </header>
 
 <div class="wrap">
   <aside class="noprint">
-    <div class="pills">
+    <div class="main-tabs">
       <button id="tForm" class="on" onclick="setTab('form')">Buat Modul</button>
-      <button id="tHist" onclick="setTab('hist')">Tersimpan</button>
-      <button id="tSet" onclick="setTab('set')">Pengaturan</button>
+      <button id="tHist" onclick="setTab('hist')">Modul Tersimpan</button>
     </div>
 
     <div id="pForm">
@@ -456,8 +462,10 @@ function setSubTab(st){
 }
 function setTab(t,sub){
   ['form','set','hist'].forEach(function(x){
-    el('#p'+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!=t);
-    el('#t'+x.charAt(0).toUpperCase()+x.slice(1)).className=(x==t?'on':'');
+    var p=el('#p'+x.charAt(0).toUpperCase()+x.slice(1));
+    var b=el('#t'+x.charAt(0).toUpperCase()+x.slice(1));
+    if(p)p.hidden=(x!=t);
+    if(b)b.className=(x=='set'?'btn-set'+(x==t?' on':''):(x==t?'on':''));
   });
   if(t=='set'&&sub)setSubTab(sub);
   if(t=='hist')renderHist();
