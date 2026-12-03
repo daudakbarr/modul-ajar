@@ -658,16 +658,22 @@ function genAI(){
   });
 }
 
-function li(a){return'<ol style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+(a||[]).map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ol>'}
-function ul(a){return'<ul style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+(a||[]).map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function arr(v){return Array.isArray(v)?v:(v!=null&&v!==''?[v]:[])}
+function li(a){return'<ol style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ol>'}
+function ul(a){return'<ul style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
 
 function renderDoc(m){
   if(m&&m.customHtml){el('#doc').innerHTML=m.customHtml;setTimeout(drawGuides,60);return}
+  m=m||{};
+  m.identitas_murid=m.identitas_murid||{};m.identitas_materi=m.identitas_materi||{};
+  m.pedagogis=m.pedagogis||{};m.lingkungan=m.lingkungan||{};m.pengalaman=m.pengalaman||{};
+  m.asesmen=m.asesmen||{};m.asesmen.awal=m.asesmen.awal||{};m.asesmen.proses=m.asesmen.proses||{};m.asesmen.akhir=m.asesmen.akhir||{};
+  m.remedial=m.remedial||{};m.pengayaan=m.pengayaan||{};
   var c=db.cfg,dt=new Date().toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   var ttdGuru='<div class="ttd"><div></div><div>'+esc(c.kota)+', '+dt+'<br>Guru Mata Pelajaran<div class="ttd-sp"></div><b>'+esc(c.guru)+'</b><br>NIP. '+esc(c.nipg)+'</div></div>';
   var ttdSah='<div class="ttd"><div>Mengesahkan,<br>Kepala Sekolah<div class="ttd-sp"></div><b>'+esc(c.kep)+'</b><br>NIP. '+esc(c.nipk)+'</div><div>'+esc(c.kota)+', '+dt+'<br>Guru Mata Pelajaran<div class="ttd-sp"></div><b>'+esc(c.guru)+'</b><br>NIP. '+esc(c.nipg)+'</div></div>';
 
-  var rubDim=(m.obsDim!==false)?(m.dimensi||[]).map(function(d){
+  var rubDim=(m.obsDim!==false)?arr(m.dimensi).map(function(d){
     return'<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">RUBRIK PENILAIAN DIMENSI PROFIL LULUSAN</div>'
       +'<table class="id-tbl"><tr><td>Dimensi</td><td>:</td><td>'+esc(d.nama)+'</td></tr><tr><td>Sub-Elemen</td><td>:</td><td>'+esc(d.sub_elemen||'-')+'</td></tr><tr><td>Konteks</td><td>:</td><td>Pembelajaran '+esc(m.materi)+' ('+esc(m.model)+')</td></tr></table>'
       +'<table class="rt"><tr><th style="width:24%">Tingkat Perkembangan</th><th>Deskripsi</th></tr>'
@@ -711,22 +717,22 @@ function renderDoc(m){
     +'<p style="font-size:.85rem"><b>Nilai = (Skor / 16) × 100</b></p>'
     +'<table class="rt"><tr><th>No</th><th>Nama / Kelompok</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Skor</th><th>Nilai</th></tr>'+[1,2,3,4,5,6].map(function(n){return'<tr><td>'+n+'</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'}).join('')+'</table>'+ttdGuru+'</div>'):'';
 
-  var sd=(m.asesmen&&m.asesmen.awal&&m.asesmen.awal.soal)||[];
-  var sf=(m.asesmen&&m.asesmen.akhir&&m.asesmen.akhir.soal)||[];
-  var sr=(m.remedial&&m.remedial.soal)||[];
-  var sp=(m.pengayaan&&m.pengayaan.soal)||[];
+  var sd=arr(m.asesmen.awal.soal);
+  var sf=arr(m.asesmen.akhir.soal);
+  var sr=arr(m.remedial.soal);
+  var sp=arr(m.pengayaan.soal);
 
-  var diagHtml=sd.length?sd.map(function(q,i){return'<div style="margin:.4rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+((q.opsi&&q.opsi.length)?'<div style="margin-left:1rem">'+q.opsi.map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div>':'')+'</div>'}).join('')+'<p style="font-size:.84rem"><b>Kunci / Catatan Diagnostik:</b> '+sd.map(function(q,i){return(i+1)+'. '+esc(q.kunci||'-')}).join(' · ')+'</p>':'';
+  var diagHtml=sd.length?sd.map(function(q,i){var ops=arr(q.opsi);return'<div style="margin:.4rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+(ops.length?'<div style="margin-left:1rem">'+ops.map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div>':'')+'</div>'}).join('')+'<p style="font-size:.84rem"><b>Kunci / Catatan Diagnostik:</b> '+sd.map(function(q,i){return(i+1)+'. '+esc(q.kunci||'-')}).join(' · ')+'</p>':'';
   var soalFormHtml='<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">ASESMEN PEMBELAJARAN</div>'
     +'<div class="sub-h">1. Asesmen Awal (Tes Diagnostik'+(sd.length?' — '+sd.length+' Soal':'')+')</div><p><b>Bentuk:</b> '+esc(m.asesmen.awal.bentuk)+'</p><p>'+esc(m.asesmen.awal.deskripsi)+'</p>'+ul(m.asesmen.awal.kegiatan)+diagHtml
     +'<div class="sub-h">2. Asesmen Proses</div><p><b>Bentuk:</b> '+esc(m.asesmen.proses.bentuk)+'</p><p>'+esc(m.asesmen.proses.deskripsi)+'</p>'+ul(m.asesmen.proses.kegiatan)
     +'<div class="sub-h">3. Asesmen Akhir (Tes Formatif — '+sf.length+' Soal)</div><p>'+esc(m.asesmen.akhir.deskripsi)+'</p>'
-    +sf.map(function(q,i){return'<div style="margin:.45rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+'<div style="margin-left:1rem">'+(q.opsi||[]).map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div></div>'}).join('')
+    +sf.map(function(q,i){return'<div style="margin:.45rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+'<div style="margin-left:1rem">'+arr(q.opsi).map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div></div>'}).join('')
     +'<p style="font-size:.86rem"><b>Kunci Jawaban:</b> '+sf.map(function(q,i){return(i+1)+'. '+esc(q.kunci)}).join(' · ')+' | <b>Rumus Nilai:</b> (Benar / '+(sf.length||1)+') × 100</p></div>';
 
   var remPengHtml='<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">PROGRAM REMEDIAL DAN PENGAYAAN</div>'
     +'<div class="sub-h">Program Remedial ('+sr.length+' Soal)</div><p><b>Bentuk Kegiatan:</b> '+esc(m.remedial.kegiatan)+'</p>'
-    +sr.map(function(q,i){return'<div style="margin:.45rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+'<div style="margin-left:1rem">'+(q.opsi||[]).map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div></div>'}).join('')
+    +sr.map(function(q,i){return'<div style="margin:.45rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+'<div style="margin-left:1rem">'+arr(q.opsi).map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div></div>'}).join('')
     +'<p style="font-size:.86rem"><b>Kunci Remedial:</b> '+sr.map(function(q,i){return(i+1)+'. '+esc(q.kunci)}).join(' · ')+'</p>'
     +'<div class="sub-h" style="margin-top:1rem">Program Pengayaan ('+sp.length+' Soal)</div><p><b>Bentuk Kegiatan:</b> '+esc(m.pengayaan.kegiatan)+'</p>'
     +sp.map(function(q,i){return'<div style="margin:.45rem 0"><b>Soal '+(i+1)+':</b> '+esc(q.tanya)+'</div>'}).join('')
@@ -740,7 +746,7 @@ function renderDoc(m){
     +'<div class="sub-h">1. Identifikasi Murid</div><ul style="margin:.2rem 0 .6rem 1.2rem;padding:0"><li><b>Pengetahuan Awal:</b> '+esc(m.identitas_murid.pengetahuan_awal)+'</li><li><b>Minat:</b> '+esc(m.identitas_murid.minat)+'</li><li><b>Latar Belakang:</b> '+esc(m.identitas_murid.latar_belakang)+'</li><li><b>Kebutuhan Belajar:</b> '+esc(m.identitas_murid.kebutuhan_belajar)+'</li></ul>'
     +'<div class="sub-h">2. Identifikasi Materi Pelajaran</div><ul style="margin:.2rem 0 .6rem 1.2rem;padding:0"><li><b>Pengetahuan Konseptual:</b> '+esc(m.identitas_materi.konseptual)+'</li><li><b>Pengetahuan Prosedural:</b> '+esc(m.identitas_materi.prosedural)+'</li><li><b>Nilai &amp; Karakter:</b> '+esc(m.identitas_materi.nilai_karakter)+'</li><li><b>Relevansi Kehidupan:</b> '+esc(m.identitas_materi.relevansi)+'</li><li><b>Tingkat Kesulitan:</b> '+esc(m.identitas_materi.kesulitan)+'</li></ul>'
     +'<div class="sub-h">Struktur Materi:</div>'+li(m.identitas_materi.struktur)
-    +'<div class="sub-h">3. Dimensi Profil Lulusan</div><table class="rt"><tr><th style="width:28%">Dimensi Profil Lulusan</th><th>Keterkaitan dengan Pembelajaran</th></tr>'+(m.dimensi||[]).map(function(d){return'<tr><td><b>'+esc(d.nama)+'</b></td><td>'+esc(d.keterkaitan)+'</td></tr>'}).join('')+'</table>'
+    +'<div class="sub-h">3. Dimensi Profil Lulusan</div><table class="rt"><tr><th style="width:28%">Dimensi Profil Lulusan</th><th>Keterkaitan dengan Pembelajaran</th></tr>'+arr(m.dimensi).map(function(d){return'<tr><td><b>'+esc(d.nama)+'</b></td><td>'+esc(d.keterkaitan)+'</td></tr>'}).join('')+'</table>'
     +'<div class="sec-h">C. DESAIN PEMBELAJARAN</div>'
     +'<div class="sub-h">1. Capaian Pembelajaran (CP)</div><p style="margin:.2rem 0 .5rem">'+esc(m.cp)+'</p>'
     +'<div class="sub-h">2. Lintas Disiplin Ilmu</div><p style="margin:.2rem 0 .5rem">'+esc(m.lintas_disiplin)+'</p>'
@@ -812,13 +818,13 @@ function makeLKPDOffline(m){
 }
 function renderLKPD(L){
   if(L&&L.customHtml){el('#doc').innerHTML=L.customHtml;setTimeout(drawGuides,60);return}
-  var keg=(L.kegiatan||[]).map(function(k){
-    var tb=k.tabel&&k.tabel.kolom?'<table class="rt"><tr>'+k.tabel.kolom.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+(k.tabel.baris||[]).map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>':'';
-    var qs=(k.pertanyaan&&k.pertanyaan.length)?'<div class="sub-h">Pertanyaan Penemuan</div><ol style="margin:.2rem 0 .6rem 1.2rem;padding:0">'+k.pertanyaan.map(function(q){return'<li style="margin-bottom:.45rem">'+esc(q)+'<div style="border-bottom:1px dotted #94A3B8;height:1.3rem"></div></li>'}).join('')+'</ol>':'';
+  var keg=arr(L.kegiatan).map(function(k){
+    var tb=k.tabel&&k.tabel.kolom?'<table class="rt"><tr>'+arr(k.tabel.kolom).map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+arr(k.tabel.baris).map(function(r){return'<tr>'+arr(r).map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>':'';
+    var pqs=arr(k.pertanyaan),qs=pqs.length?'<div class="sub-h">Pertanyaan Penemuan</div><ol style="margin:.2rem 0 .6rem 1.2rem;padding:0">'+pqs.map(function(q){return'<li style="margin-bottom:.45rem">'+esc(q)+'<div style="border-bottom:1px dotted #94A3B8;height:1.3rem"></div></li>'}).join('')+'</ol>':'';
     var ks=k.kesimpulan?'<div class="sub-h">Menyimpulkan</div><p style="margin:.2rem 0 .8rem">'+esc(k.kesimpulan)+'</p>':'';
     return'<div style="margin-top:1rem"><div class="sec-h">'+esc(k.judul)+'</div>'+(k.subjudul?'<div style="font-style:italic;font-weight:600;margin-bottom:.3rem">'+esc(k.subjudul)+'</div>':'')+(k.instruksi?'<p style="margin:.2rem 0 .45rem">'+esc(k.instruksi)+'</p>':'')+tb+qs+ks+'</div>';
   }).join('');
-  var ka=L.kesimpulan_akhir&&L.kesimpulan_akhir.kolom?'<div class="sec-h">KESIMPULAN AKHIR</div><p style="margin:.2rem 0 .45rem">Setelah melakukan seluruh kegiatan, lengkapilah tabel berikut berdasarkan hasil penemuan kalian.</p><table class="rt"><tr>'+L.kesimpulan_akhir.kolom.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+(L.kesimpulan_akhir.baris||[]).map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>':'';
+  var ka=L.kesimpulan_akhir&&L.kesimpulan_akhir.kolom?'<div class="sec-h">KESIMPULAN AKHIR</div><p style="margin:.2rem 0 .45rem">Setelah melakukan seluruh kegiatan, lengkapilah tabel berikut berdasarkan hasil penemuan kalian.</p><table class="rt"><tr>'+arr(L.kesimpulan_akhir.kolom).map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+arr(L.kesimpulan_akhir.baris).map(function(r){return'<tr>'+arr(r).map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>':'';
   el('#doc').innerHTML='<div style="text-align:center;margin-bottom:1rem"><div style="font-weight:700;font-size:1.15rem">'+esc(L.judul)+'</div><div style="font-weight:600;font-size:1rem;color:var(--doc-ac)">'+esc(L.materi)+'</div></div>'
     +'<table class="id-tbl"><tr><td>Mata Pelajaran</td><td>:</td><td>'+esc(L.mapel)+'</td></tr><tr><td>Kelas</td><td>:</td><td>'+esc(L.kelas)+'</td></tr><tr><td>Materi</td><td>:</td><td>'+esc(L.materi)+'</td></tr>'+(L.kelompok?'<tr><td>Kelompok</td><td>:</td><td>............................................</td></tr>':'')+'<tr><td>Nama</td><td>:</td><td>....................................................................</td></tr></table>'
     +'<div class="sec-h">A. TUJUAN PEMBELAJARAN</div><p style="margin:.2rem 0">Setelah melakukan kegiatan pada LKPD ini, peserta didik diharapkan mampu:</p>'+li(L.tp)
