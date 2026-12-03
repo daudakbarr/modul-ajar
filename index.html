@@ -623,6 +623,7 @@ function fillFormFromMod(m){
     if(idx>=0)el('#fModel').selectedIndex=idx;
   }
   if(m.metode)el('#fMetode').value=m.metode;else el('#fMetode').selectedIndex=0;
+  el('#fWithLkpd').value=db.lkpd?'1':'0';
   el('#fDesc').value=m.desc||'';
   var dnames=arr(m.dimensi).map(function(d){return String(d&&d.nama?d.nama:d).toLowerCase()});
   document.querySelectorAll('input[name="dim"]').forEach(function(c){
@@ -696,7 +697,7 @@ function saveCurrentMod(){
   var item={id:hid,judul:m.namaFile||autoJudul,tgl:new Date().toLocaleDateString('id-ID'),data:m,lkpd:db.lkpd||null};
   if(idx>=0)db.hist[idx]=item;else db.hist.unshift(item);
   if(db.hist.length>20)db.hist=db.hist.slice(0,20);
-  save();toast('Modul tersimpan di tab Tersimpan!');
+  save();updLkpdBar();toast('Modul tersimpan di tab Modul Tersimpan!');
 }
 function savePrn(){
   db.prn=Object.assign({},db.prn,{sz:el('#pSz').value,or:el('#pOr').value,mt:+el('#pMt').value||0,mb:+el('#pMb').value||0,ml:+el('#pMl').value||0,mr:+el('#pMr').value||0,tgl:el('#pTgl').value.trim()});
