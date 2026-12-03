@@ -248,7 +248,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
       </div>
 
       <div class="card">
-        <h2>5. Kertas, Font &amp; Warna</h2>
+        <h2>5. Kertas, Font, Warna &amp; Titimangsa</h2>
         <div class="fg" style="grid-template-columns:1fr 1fr">
           <label class="f">Jenis Font
             <select id="dFont" onchange="saveStyle()">
@@ -278,6 +278,10 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
           <label class="f">Margin Kiri (mm)<input id="pMl" type="number" value="15" onchange="savePrn()"></label>
           <label class="f">Margin Kanan (mm)<input id="pMr" type="number" value="15" onchange="savePrn()"></label>
         </div>
+        <br>
+        <label class="f">Titimangsa Tanda Tangan (Tanggal, Bulan, Tahun)
+          <input id="pTgl" placeholder="Mis. 3 Desember 2026 atau Desember 2026" onchange="savePrn()">
+        </label>
       </div>
     </div>
 
@@ -349,7 +353,7 @@ var K='modulajar.v1';
 var DIMS=['Keimanan & Ketakwaan','Kewargaan','Penalaran Kritis','Kreativitas','Kolaborasi','Kemandirian','Kesehatan','Komunikasi'];
 var DEF={
   cfg:{k1:'PEMERINTAH PROVINSI BANTEN',k2:'DINAS PENDIDIKAN DAN KEBUDAYAAN',sek:'SMA NEGERI 6 PANDEGLANG',al:'',kota:'Pandeglang',guru:'Daud Akbar, M.Pd',nipg:'199310022025211024',kep:'H. Nursalim, S.Pd., M.A',nipk:'19720821 199903 1 003',logoProv:'',logo:'',key:''},
-  prn:{sz:'F4',or:'portrait',mt:10,mb:12,ml:15,mr:15,font:"Calibri, 'Segoe UI', sans-serif",clr:'#EA580C'},
+  prn:{sz:'F4',or:'portrait',mt:10,mb:12,ml:15,mr:15,font:"Calibri, 'Segoe UI', sans-serif",clr:'#EA580C',tgl:''},
   hist:[],
   cur:null
 };
@@ -394,6 +398,8 @@ function initUI(){
   el('#pSz').value=db.prn.sz;el('#pOr').value=db.prn.or;
   el('#pMt').value=db.prn.mt;el('#pMb').value=db.prn.mb;
   el('#pMl').value=db.prn.ml;el('#pMr').value=db.prn.mr;
+  if(!db.prn.tgl)db.prn.tgl=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  el('#pTgl').value=db.prn.tgl;
   updLogoPrev();applyStyle();
   if(!db.cur)loadSample(true);else{renderDoc(db.cur);updLkpdBar()}
 }
@@ -454,8 +460,8 @@ function saveCfg(){
   save();if(db.cur)renderDoc(db.cur);toast('Pengaturan disimpan');
 }
 function savePrn(){
-  db.prn=Object.assign({},db.prn,{sz:el('#pSz').value,or:el('#pOr').value,mt:+el('#pMt').value||0,mb:+el('#pMb').value||0,ml:+el('#pMl').value||0,mr:+el('#pMr').value||0});
-  save();applyStyle();
+  db.prn=Object.assign({},db.prn,{sz:el('#pSz').value,or:el('#pOr').value,mt:+el('#pMt').value||0,mb:+el('#pMb').value||0,ml:+el('#pMl').value||0,mr:+el('#pMr').value||0,tgl:el('#pTgl').value.trim()});
+  save();applyStyle();if(viewMode=='mod'&&db.cur&&!db.cur.customHtml)renderDoc(db.cur);
 }
 function clearCfg(){
   ['#sK1','#sK2','#sAl','#sSek','#sKota','#sGuru','#sNipG','#sKep','#sNipK'].forEach(function(id){el(id).value=''});
@@ -669,7 +675,7 @@ function renderDoc(m){
   m.pedagogis=m.pedagogis||{};m.lingkungan=m.lingkungan||{};m.pengalaman=m.pengalaman||{};
   m.asesmen=m.asesmen||{};m.asesmen.awal=m.asesmen.awal||{};m.asesmen.proses=m.asesmen.proses||{};m.asesmen.akhir=m.asesmen.akhir||{};
   m.remedial=m.remedial||{};m.pengayaan=m.pengayaan||{};
-  var c=db.cfg,dt=new Date().toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  var c=db.cfg,dt=db.prn.tgl||new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
   var ttdGuru='<div class="ttd"><div></div><div>'+esc(c.kota)+', '+dt+'<br>Guru Mata Pelajaran<div class="ttd-sp"></div><b>'+esc(c.guru)+'</b><br>NIP. '+esc(c.nipg)+'</div></div>';
   var ttdSah='<div class="ttd"><div>Mengesahkan,<br>Kepala Sekolah<div class="ttd-sp"></div><b>'+esc(c.kep)+'</b><br>NIP. '+esc(c.nipk)+'</div><div>'+esc(c.kota)+', '+dt+'<br>Guru Mata Pelajaran<div class="ttd-sp"></div><b>'+esc(c.guru)+'</b><br>NIP. '+esc(c.nipg)+'</div></div>';
 
