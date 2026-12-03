@@ -196,7 +196,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         </label>
         <br>
         <label class="f">Metode Pembelajaran
-          <select id="fMetode">
+          <select id="fMetode" onchange="syncMetode()">
             <option value="Kooperatif (Berkelompok)">Kooperatif (Berkelompok)</option>
             <option value="Eksplorasi Mandiri (Tidak Berkelompok)">Eksplorasi Mandiri (Tidak Berkelompok)</option>
           </select>
@@ -725,14 +725,15 @@ function genOffline(){
   var mat=el('#fMateri').value.trim()||'Materi Pembelajaran';
   var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
   var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
-  var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
+  var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,isMandiri=metode.indexOf('Mandiri')>=0,kel=!isMandiri&&el('#fKelompok').checked,antar=!isMandiri&&el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
   var dims=getDims();if(!dims.length)dims=['Penalaran Kritis'];
   var tps=tpRaw?tpRaw.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean):['Memahami konsep dasar '+mat+' secara mendalam.','Menerapkan konsep '+mat+' untuk menyelesaikan masalah kontekstual.','Menyimpulkan hasil eksplorasi dan diskusi mengenai '+mat+'.'];
   var abj=['A','B','C','D','E'].slice(0,nop);
-  var mkSoal=function(n,pfx,jns){var a=[];for(var i=1;i<=n;i++){if(jns=='Esai / Uraian'||jns=='Esai Singkat')a.push({tanya:pfx+' '+i+' tentang '+mat+'.',opsi:[],kunci:'Sesuaikan kunci jawaban '+i});else if(jns=='Non-Kognitif')a.push({tanya:'Pertanyaan kesiapan/minat '+i+' sebelum mempelajari '+mat+'.',opsi:['Sangat Siap / Tertarik','Cukup Siap','Perlu Bimbingan'],kunci:'-'});else if(jns=='Benar - Salah')a.push({tanya:pfx+' (Benar/Salah) '+i+': Pernyataan tentang '+mat+'.',opsi:['Benar','Salah'],kunci:'Benar'});else{var ops=abj.map(function(L){return L+'. Pilihan '+L});a.push({tanya:pfx+' ('+jns+') '+i+' tentang '+mat+'.',opsi:ops,kunci:jns=='PG Kompleks'?'A, C':'A'})}}return a};
+  var soloLvls=['Unistruktural','Multistruktural','Relasional','Relasional','Abstrak Meluas'];
+  var mkSoal=function(n,pfx,jns){var a=[];for(var i=1;i<=n;i++){var sl=soloLvls[(i-1)%soloLvls.length],ind='Menentukan/menganalisis '+mat+' (butir '+i+')';if(jns=='Esai / Uraian'||jns=='Esai Singkat')a.push({tanya:pfx+' '+i+' tentang '+mat+'.',opsi:[],kunci:'Sesuaikan kunci jawaban '+i,solo:sl,indikator:ind});else if(jns=='Non-Kognitif')a.push({tanya:'Pertanyaan kesiapan/minat '+i+' sebelum mempelajari '+mat+'.',opsi:['Sangat Siap / Tertarik','Cukup Siap','Perlu Bimbingan'],kunci:'-'});else if(jns=='Benar - Salah')a.push({tanya:pfx+' (Benar/Salah) '+i+': Pernyataan tentang '+mat+'.',opsi:['Benar','Salah'],kunci:'Benar',solo:sl,indikator:ind});else{var ops=abj.map(function(L){return L+'. Pilihan '+L});a.push({tanya:pfx+' ('+jns+') '+i+' tentang '+mat+'.',opsi:ops,kunci:jns=='PG Kompleks'?'A, C':'A',solo:sl,indikator:ind})}}return a};
   var diagSoal=jd=='Tanya Jawab Lisan'?[]:mkSoal(nd,'Soal diagnostik prasyarat',jd);
   var mkUraian=function(n){var a=[];for(var i=1;i<=n;i++)a.push({tanya:'Soal analisis '+i+' penerapan '+mat+' dalam konteks nyata.',kunci:'Kunci jawaban soal '+i+' (sesuaikan).'});return a};
   var syn={
@@ -768,16 +769,16 @@ function genOffline(){
         'Guru memberikan apersepsi kontekstual terkait '+mat+' serta menyampaikan tujuan pembelajaran dan alur kegiatan (Bermakna).'
       ],
       memahami:[
-        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][0])||'Tahap Awal '+model)+'] Guru memfasilitasi tahap awal: '+syn[0],
-        'Guru memberikan pertanyaan pemantik dan mengarahkan murid untuk '+((metode.indexOf('Mandiri')>=0)?'mengamati serta menggali pemahaman awal secara mandiri.':'berdiskusi awal dalam kelompok untuk mengidentifikasi konsep.')
+        '[Fase: '+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][0])||'Tahap Awal '+model)+'] Guru memfasilitasi tahap awal: '+syn[0]+' (Bermakna)',
+        'Guru memberikan pertanyaan pemantik dan mengarahkan murid untuk '+((metode.indexOf('Mandiri')>=0)?'mengamati serta menggali pemahaman awal secara mandiri.':'berdiskusi awal dalam kelompok untuk mengidentifikasi konsep.')+' (Berkesadaran)'
       ],
       mengaplikasi:[
-        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][1])||'Tahap Inti '+model)+'] Guru memandu kegiatan inti: '+(desc?'Skenario pembelajaran: '+desc:syn[1]),
-        'Guru membimbing dan memberi scaffolding selama aktivitas '+metode+' ('+((metode.indexOf('Mandiri')>=0)?'mengarahkan eksplorasi dan pemecahan masalah secara individu tanpa berkelompok':'memfasilitasi kolaborasi dan diskusi aktif dalam kelompok')+') dalam suasana belajar yang menggembirakan.'
+        '[Fase: '+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][1])||'Tahap Inti '+model)+'] Guru memandu kegiatan inti: '+(desc?'Skenario pembelajaran: '+desc:syn[1])+' (Bermakna)',
+        'Guru membimbing dan memberi scaffolding selama aktivitas '+metode+' ('+((metode.indexOf('Mandiri')>=0)?'mengarahkan eksplorasi dan pemecahan masalah secara individu tanpa berkelompok':'memfasilitasi kolaborasi dan diskusi aktif dalam kelompok')+') dengan suasana interaktif. (Menggembirakan)'
       ],
       merefleksi:[
-        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][LKPD_SYNTAX[model].length-1])||'Tahap Akhir '+model)+'] Guru memfasilitasi tahap akhir: '+syn[2],
-        'Guru memandu murid merefleksikan pengalaman belajar, membimbing penyusunan kesimpulan konsep inti '+mat+', dan memberikan penguatan.'
+        '[Fase: '+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][LKPD_SYNTAX[model].length-1])||'Tahap Akhir '+model)+'] Guru memfasilitasi tahap akhir: '+syn[2]+' (Berkesadaran)',
+        'Guru memandu murid merefleksikan pengalaman belajar, membimbing penyusunan kesimpulan konsep inti '+mat+', dan memberikan penguatan. (Bermakna)'
       ],
       penutup:[
         'Guru membimbing murid menyimpulkan poin-poin inti materi '+mat+' secara bersama-sama.',
@@ -797,6 +798,10 @@ function genOffline(){
   db.lkpd=null;viewMode='mod';save();renderDoc(m);updLkpdBar();toast('Draf modul dibuat! Klik "Buat LKPD dari Modul Ini" jika perlu LKPD.');
 }
 
+function syncMetode(){
+  var isMandiri=el('#fMetode').value.indexOf('Mandiri')>=0;
+  if(isMandiri){el('#fKelompok').checked=false;el('#fAntar').checked=false;}
+}
 function getDims(){return Array.from(document.querySelectorAll('input[name="dim"]:checked')).map(function(c){return c.value})}
 
 function loadSample(silent){
@@ -909,7 +914,7 @@ function genAI(){
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key');setTab('set','api');return}
   var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
   var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
-  var tp=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
+  var tp=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,isMandiri=metode.indexOf('Mandiri')>=0,kel=!isMandiri&&el('#fKelompok').checked,antar=!isMandiri&&el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
@@ -920,9 +925,9 @@ function genAI(){
   var prompt='Buat Rencana Pembelajaran Mendalam (RPP Mendalam Kurikulum Merdeka) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) dengan spesifikasi:\n'
     +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+'\n'
     +'- Metode Pembelajaran: '+metode+' ('+(metode.indexOf('Mandiri')>=0?'kegiatan dilaksanakan secara eksplorasi mandiri/individu tanpa berkelompok':'kegiatan dilaksanakan secara kooperatif/berkelompok')+')\n'
-    +'- PENDEKATAN & 3 PILAR PEMBELAJARAN MENDALAM: Pendekatan wajib menggunakan Pembelajaran Mendalam (Deep Learning). Ketiga pilar—Berkesadaran (mindful), Bermakna (meaningful), dan Menggembirakan (joyful)—WAJIB hadir dan tercermin nyata di Kegiatan Awal, Kegiatan Inti (Memahami, Mengaplikasi, Merefleksi), dan Kegiatan Penutup.\n'
+    +'- PENDEKATAN & PENANDAAN 3 PILAR PEMBELAJARAN MENDALAM: Pendekatan wajib menggunakan Pembelajaran Mendalam (Deep Learning). Ketiga pilar—Berkesadaran, Bermakna, dan Menggembirakan—WAJIB hadir dan DITANDAI JELAS di akhir langkah-langkah pembelajaran yang sesuai dalam tanda kurung seperti (Berkesadaran), (Bermakna), atau (Menggembirakan). Tidak harus semua pilar ada di setiap satu butir, tetapi ketiga pilar wajib muncul pada tahapan yang relevan.\n'
 +'- SUDUT PANDANG AKTIVITAS GURU (WAJIB): Seluruh langkah pada Kegiatan Awal, Kegiatan Inti (Memahami, Mengaplikasi, Merefleksi), dan Kegiatan Penutup WAJIB ditulis sebagai AKTIVITAS GURU/PENDIDIK (contoh: "Guru membagi...", "Guru memfasilitasi...", "Guru membimbing..."). DILARANG memulai kalimat dengan subjek siswa seperti "Peserta didik melakukan...", "Siswa mengamati...", atau "Murid berdiskusi...".\n'
-+'- KOLABORASI SINTAKS MODEL & KEGIATAN INTI (STANDAR DETAIL MAKSIMAL): Tahapan Memahami, Mengaplikasi, dan Merefleksi WAJIB disusun berurutan mengikuti fase sintaks resmi '+model+' ('+(LKPD_SYNTAX[model]||[]).join(' → ')+') sambil menuliskan nama fase sintaksnya pada setiap langkah. Setiap butir langkah wajib operasional dan detail (2–3 kalimat utuh mencakup tindakan guru dan aktivitas murid, DILARANG ringkas/generik, serta DILARANG menulis awalan huruf/angka seperti "a.", "(a)", atau "1." di awal teks item array).\n'
++'- KOLABORASI WAJIB SINTAKS MODEL & KEGIATAN INTI: Langkah-langkah model '+model+' ('+(LKPD_SYNTAX[model]||[]).join(' → ')+') TIDAK BOLEH HILANG! Setiap poin di Memahami, Mengaplikasi, dan Merefleksi WAJIB diawali label sintaks [Fase: Nama Fase Model] diikuti aktivitas guru yang detail (2–3 kalimat) dan diakhiri penanda pilar yang sesuai, contoh: "[Fase: Orientasi Masalah] Guru menyajikan fenomena... (Bermakna)". DILARANG menulis awalan huruf/angka seperti "a.", "(a)", atau "1.".\n'
     +'- KEGIATAN AWAL (PENDAHULUAN) WAJIB LENGKAP MEMUAT 5 POIN: (a) Salam, doa, cek kehadiran & kesiapan; (b) Menyanyikan Lagu Indonesia Raya; (c) Guru menyapa murid dengan menanyakan kabar dan bersama-sama mendoakan murid yang tidak masuk karena sakit (nilai KSE: kesadaran sosial-empati); (d) Guru mengingatkan kembali tentang kesepakatan kelas dan merefleksikan ketercapaian kesepakatan kelas; (e) Guru memberikan apersepsi kontekstual dan menyampaikan tujuan pembelajaran.\n'
 +'- KEGIATAN PENUTUP WAJIB LENGKAP MEMUAT 5 POIN: (a) Guru bersama murid menyimpulkan materi pembelajaran secara bersama-sama; (b) Guru memberikan penguatan konsep dan meluruskan miskonsepsi; (c) Guru dan murid melakukan refleksi pengalaman belajar; (d) Pelaksanaan tes formatif individu; (e) Guru memberikan apresiasi, umpan balik, rencana tindak lanjut/materi berikutnya, serta menutup dengan doa dan salam (Berkesadaran).\n'
     +(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
@@ -946,7 +951,7 @@ function genAI(){
     +'"kemitraan":"...","lingkungan":{"fisik":"...","virtual":"...","budaya":"..."},'
     +'"digital":["..."],'
     +'"pengalaman":{"awal":["..."],"memahami":["..."],"mengaplikasi":["..."],"merefleksi":["..."],"penutup":["..."]},'
-    +'"asesmen":{"awal":{"bentuk":"...","deskripsi":"...","kegiatan":["..."],"soal":[{"tanya":"...","opsi":["..."],"kunci":"..."}]},"proses":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"akhir":{"bentuk":"Tes tertulis individu ('+jf+')","deskripsi":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ...","E. ..."],"kunci":"A"}]}},'
+    +'"asesmen":{"awal":{"bentuk":"...","deskripsi":"...","kegiatan":["..."],"soal":[{"tanya":"...","opsi":["..."],"kunci":"..."}]},"proses":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"akhir":{"bentuk":"Tes tertulis individu ('+jf+')","deskripsi":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ...","E. ..."],"kunci":"A","solo":"Unistruktural/Multistruktural/Relasional/Abstrak Meluas","indikator":"Indikator soal sesuai TP"}]}},'
     +'"remedial":{"kegiatan":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ..."],"kunci":"A"}]},'
     +'"pengayaan":{"kegiatan":"...","soal":[{"tanya":"...","kunci":"..."}]}}';
 
@@ -1080,7 +1085,8 @@ function renderDoc(m){
     +'<div class="sub-h">1. Asesmen Awal (Tes Diagnostik'+(sd.length?' — '+sd.length+' Soal':'')+')</div><p><b>Bentuk:</b> '+esc(m.asesmen.awal.bentuk)+'</p><p>'+esc(m.asesmen.awal.deskripsi)+'</p>'+ul(m.asesmen.awal.kegiatan)+diagHtml
     +'<div class="sub-h">2. Asesmen Proses</div><p><b>Bentuk:</b> '+esc(m.asesmen.proses.bentuk)+'</p><p>'+esc(m.asesmen.proses.deskripsi)+'</p>'+ul(m.asesmen.proses.kegiatan)
     +'<div class="sub-h">3. Asesmen Akhir (Tes Formatif — '+sf.length+' Soal)</div><p>'+esc(m.asesmen.akhir.deskripsi)+'</p>'
-    +sf.map(function(q,i){return'<div style="margin:.45rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+'<div style="margin-left:1rem">'+arr(q.opsi).map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div></div>'}).join('')
+    +(sf.some(function(q){return q.solo||q.indikator})?'<table class="rt"><tr><th style="width:36px">No</th><th>Indikator Soal / TP yang Diukur</th><th style="width:135px">Level SOLO</th></tr>'+sf.map(function(q,i){return'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(q.indikator||'-')+'</td><td>'+esc(q.solo||'-')+'</td></tr>'}).join('')+'</table>':'')
+    +sf.map(function(q,i){return'<div style="margin:.45rem 0"><b>'+(i+1)+'.</b> '+esc(q.tanya)+(q.solo?' <span style="font-size:.75rem;color:#1E3A8A;font-weight:600">['+esc(q.solo)+']</span>':'')+'<div style="margin-left:1rem">'+arr(q.opsi).map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div></div>'}).join('')
     +'<p style="font-size:.86rem"><b>Kunci Jawaban:</b> '+sf.map(function(q,i){return(i+1)+'. '+esc(q.kunci)}).join(' · ')+' | <b>Rumus Nilai:</b> (Benar / '+(sf.length||1)+') × 100</p></div>';
 
   var remPengHtml='<div class="pb-brk"><div style="text-align:center;font-weight:700;margin-bottom:.7rem">PROGRAM REMEDIAL DAN PENGAYAAN</div>'
@@ -1247,7 +1253,7 @@ function makeLKPD(){
     btn.disabled=false;btn.textContent='+ Buat LKPD';
     L=L||{};
     L.judul=L.judul||('LKPD '+m.materi.toUpperCase());
-    L.mapel=m.mapel;L.kelas=m.kelas;L.materi=m.materi;L.tp=m.tp;L.kelompok=m.kelompok;
+    L.mapel=m.mapel;L.kelas=m.kelas;L.materi=m.materi;L.tp=m.tp;L.kelompok=!(m.metode&&m.metode.indexOf('Mandiri')>=0)&&!!m.kelompok;
     db.lkpd=L;if(m._hid){var hi=db.hist.find(function(x){return x.id==m._hid});if(hi)hi.lkpd=L}viewMode='lkpd';save();renderLKPD(L);updLkpdBar();toast('LKPD berhasil dibuat selaras dengan Modul Ajar!');
   }).catch(function(err){
     btn.disabled=false;btn.textContent='+ Buat LKPD';makeLKPDOffline(m);toast('Dialihkan ke draf LKPD lokal: '+(err.message||''));
@@ -1259,7 +1265,7 @@ function makeLKPDOffline(m){
   var syn=LKPD_SYNTAX[m.model]||['Memahami Konsep '+m.materi,'Mengaplikasi Konsep '+m.materi,'Merefleksi Pembelajaran'];
   var modSteps=[].concat(arr(pg.memahami),arr(pg.mengaplikasi),arr(pg.merefleksi));
   var L={
-    judul:'LKPD '+m.materi.toUpperCase(),mapel:m.mapel,kelas:m.kelas,materi:m.materi,tp:m.tp,kelompok:m.kelompok,
+    judul:'LKPD '+m.materi.toUpperCase(),mapel:m.mapel,kelas:m.kelas,materi:m.materi,tp:m.tp,kelompok:!(m.metode&&m.metode.indexOf('Mandiri')>=0)&&!!m.kelompok,
     petunjuk:['Bacalah tujuan pembelajaran dan setiap instruksi kegiatan dengan teliti.',(m.digital&&m.digital[0]?'Gunakan media/sumber belajar: '+m.digital[0]:'Ikuti langkah kerja sesuai arahan guru pada modul.'),m.kelompok?'Diskusikan dan bagi peran secara aktif bersama anggota kelompok.':'Kerjakan setiap tahapan secara mandiri, jujur, dan sistematis.','Selesaikan seluruh tahapan sintaks '+m.model+' secara berurutan.'],
     kegiatan:syn.map(function(fase,idx){
       var stepCtx=modSteps[idx]||('Laksanakan tahapan '+fase+' pada materi '+m.materi+'.');
@@ -1277,7 +1283,7 @@ function renderLKPD(L){
     var tb=k.tabel&&k.tabel.kolom?'<table class="rt"><tr>'+arr(k.tabel.kolom).map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+arr(k.tabel.baris).map(function(r){return'<tr>'+arr(r).map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>':'';
     var pqs=arr(k.pertanyaan||k.soal||k.latihan),qs=pqs.length?'<div class="sub-h">Pertanyaan / Latihan</div><ol style="margin:.2rem 0 .6rem 1.2rem;padding:0">'+pqs.map(function(q){
       var ops=q&&typeof q=='object'?arr(q.opsi):[];
-      return'<li style="margin-bottom:.45rem">'+esc(txt(q))+(ops.length?'<div style="margin-left:.8rem">'+ops.map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div>':'<div style="border-bottom:1px dotted #94A3B8;height:1.4rem"></div>')+'</li>';
+      return'<li style="margin-bottom:.55rem">'+esc(txt(q))+(ops.length?'<div style="margin-left:.8rem">'+ops.map(function(o){return'<div>'+esc(o)+'</div>'}).join('')+'</div>':'<div style="border-bottom:1px dotted #94A3B8;height:1.45rem"></div><div style="border-bottom:1px dotted #94A3B8;height:1.45rem"></div>')+'</li>';
     }).join('')+'</ol>':'';
     var ks=k.kesimpulan?'<div class="sub-h">Menyimpulkan</div><p style="margin:.2rem 0 .8rem">'+esc(k.kesimpulan)+'</p>':'';
     return'<div style="margin-top:1rem"><div class="sec-h">'+esc(k.judul||'KEGIATAN')+'</div>'+(k.subjudul?'<div style="font-style:italic;font-weight:600;margin-bottom:.3rem">'+esc(k.subjudul)+'</div>':'')+(k.instruksi?'<p style="margin:.2rem 0 .45rem">'+esc(k.instruksi)+'</p>':'')+tb+qs+ks+'</div>';
@@ -1302,7 +1308,7 @@ function renderLKPD(L){
     return'<div style="margin-top:1rem"><div class="sec-h">'+esc(b.judul||'BAGIAN TAMBAHAN')+'</div>'+(b.isi?'<p style="margin:.2rem 0 .45rem">'+esc(b.isi)+'</p>':'')+(pts.length?li(pts):'')+'</div>';
   }).join('');
   el('#doc').innerHTML='<div style="text-align:center;margin-bottom:1rem"><div style="font-weight:700;font-size:1.15rem">'+esc(L.judul)+'</div><div style="font-weight:600;font-size:1rem;color:var(--doc-ac)">'+esc(L.materi)+'</div></div>'
-    +'<table class="id-tbl"><tr><td>Mata Pelajaran</td><td>:</td><td>'+esc(L.mapel)+'</td></tr><tr><td>Kelas</td><td>:</td><td>'+esc(L.kelas)+'</td></tr><tr><td>Materi</td><td>:</td><td>'+esc(L.materi)+'</td></tr>'+(L.kelompok?'<tr><td>Kelompok</td><td>:</td><td>............................................</td></tr>':'')+'<tr><td>Nama</td><td>:</td><td>....................................................................</td></tr></table>'
+    +'<table class="id-tbl"><tr><td>Mata Pelajaran</td><td>:</td><td>'+esc(L.mapel)+'</td></tr><tr><td>Kelas / Hari, Tanggal</td><td>:</td><td>'+esc(L.kelas)+' / ........................................</td></tr><tr><td>Materi</td><td>:</td><td>'+esc(L.materi)+'</td></tr>'+(L.kelompok?'<tr><td>Kelompok / Anggota</td><td>:</td><td>....................................................................</td></tr>':'')+'<tr><td>Nama / No. Absen</td><td>:</td><td>.................................................... / No. ......</td></tr></table>'
     +'<div class="sec-h">A. TUJUAN PEMBELAJARAN</div><p style="margin:.2rem 0">Setelah melakukan kegiatan pada LKPD ini, peserta didik diharapkan mampu:</p>'+li(L.tp)
     +'<div class="sec-h">PETUNJUK PENGERJAAN</div>'+li(L.petunjuk)
     +keg+ka+latHtml+extraHtml+renderExtraKeys(L,['customHtml','judul','mapel','kelas','materi','tp','kelompok','petunjuk','kegiatan','kesimpulan_akhir','latihan','soal_latihan','evaluasi','soal','bagian_tambahan']);
