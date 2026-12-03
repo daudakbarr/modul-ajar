@@ -93,7 +93,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
   .rpp-ban .b1,.rpp-ban .b2,.rt th,.rt tr:nth-child(even) td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table,tr{page-break-inside:avoid}
 }
-</style></head><body>
+[hidden]{display:none!important}.cf-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:1rem}</style></head><body>
 <div id="welcome" class="noprint">
   <div class="wl-card">
     <div class="wl-av">DA</div>
@@ -107,7 +107,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 <header class="top noprint">
   <div><h1>Generator Modul Ajar Mendalam</h1><small>Otomatis berbantuan Gemini AI · Dikembangkan oleh <b>Daud Akbar, M.Pd</b></small></div>
   <div class="row">
-    <button class="b g" onclick="newModule()">+ Modul Baru</button>
+    <button class="b g" onclick="askNewModule()">+ Modul Baru</button>
     <button class="b" style="background:#0284C7" onclick="saveCurrentMod()">Simpan Modul</button>
     <button class="b g" id="btnEdit" onclick="toggleEdit()">Edit Teks</button>
     <button class="b" style="background:#059669" onclick="dlWord()">Unduh Word (.doc)</button>
@@ -332,6 +332,10 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
     <div id="pHist" hidden>
       <div class="card">
         <h2>Modul Tersimpan</h2>
+        <div class="row" style="margin-bottom:.7rem">
+          <button class="b g" style="flex:1;font-size:.8rem" onclick="exportBackup()">Ekspor Backup (.json)</button>
+          <label class="b g" style="flex:1;font-size:.8rem;text-align:center;cursor:pointer">Impor Backup (.json)<input type="file" accept=".json,application/json" hidden onchange="importBackup(this.files[0]);this.value=''"></label>
+        </div>
         <div id="histList"></div>
       </div>
     </div>
@@ -351,6 +355,10 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
           <button id="btnLkpd" class="b o" style="padding:.45rem .85rem;font-size:.84rem" onclick="makeLKPD()">Buat LKPD dari Modul Ini</button>
         </div>
       </div>
+      <div id="modFixRow" class="row" style="margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--ln)" hidden>
+        <input id="modFixInp" placeholder="Tulis arahan perbaikan modul (mis. Pertajam soal esai jadi HOTS, sesuaikan contoh dengan konteks lokal)..." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')fixModul()">
+        <button id="btnFixMod" class="b" style="white-space:nowrap" onclick="fixModul()">Perbaiki Modul</button>
+      </div>
       <div id="lkpdFixRow" class="row" style="margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--ln)" hidden>
         <input id="lkpdFixInp" placeholder="Tulis arahan perbaikan LKPD (mis. Tambah 2 soal latihan di Kegiatan 2, sederhanakan petunjuk)..." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')fixLKPD()">
         <button id="btnFixLkpd" class="b" style="white-space:nowrap" onclick="fixLKPD()">Perbaiki LKPD</button>
@@ -361,6 +369,17 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
       <div id="pageGuides" class="noprint"></div>
     </div>
   </main>
+</div>
+<div id="cfModal" class="noprint cf-modal" hidden>
+  <div style="background:#fff;border-radius:14px;max-width:410px;width:100%;padding:1.25rem;box-shadow:0 20px 50px rgba(0,0,0,.25)">
+    <h3 style="margin:0 0 .45rem;font-size:1.05rem;color:#0F172A">Buat Modul Baru?</h3>
+    <p style="margin:0 0 1rem;font-size:.86rem;color:#475569;line-height:1.5">Apakah Anda ingin menyimpan modul yang sedang aktif ke daftar <b>Tersimpan</b> sebelum membuka lembar modul baru?</p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="b g" onclick="el('#cfModal').hidden=true">Batal</button>
+      <button class="b d" onclick="confirmNewMod(false)">Lanjut Tanpa Simpan</button>
+      <button class="b" style="background:#0284C7" onclick="confirmNewMod(true)">Simpan &amp; Buat Baru</button>
+    </div>
+  </div>
 </div>
 <div id="toast"></div>
 <button id="aiBtn" class="noprint" onclick="toggleAI()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M5 18l.8 1.8L7.6 20.6 5.8 21.4 5 23.2l-.8-1.8-1.8-.8 1.8-.8L5 18z"/></svg><span>OptimatikAI</span></button>
@@ -493,6 +512,76 @@ function renderBlank(){
     +'<div class="ttd"><div>Mengesahkan,<br>Kepala Sekolah<div class="ttd-sp"></div><b>................................</b><br>NIP. ................................</div><div>................................<br>Guru Mata Pelajaran<div class="ttd-sp"></div><b>................................</b><br>NIP. ................................</div></div>';
   setTimeout(drawGuides,60);
 }
+function askNewModule(){
+  if(!db.cur){newModule();return}
+  el('#cfModal').hidden=false;
+}
+function confirmNewMod(doSave){
+  el('#cfModal').hidden=true;
+  if(doSave)saveCurrentMod();
+  newModule();
+}
+function fillFormFromMod(m){
+  if(!m)return;
+  el('#fMapel').value=m.mapel||'';
+  el('#fKelas').value=m.kelas||'';
+  el('#fFase').value=m.fase||'';
+  if(m.smt)el('#fSmt').value=m.smt;
+  var jp=m.jp||'',mnt=m.mnt||'';
+  if((!jp||!mnt)&&m.waktu){
+    var wm=String(m.waktu).match(/(\d+)\s*JP(?:\s*\(\d+\s*[x×]\s*(\d+)\s*menit\))?/i);
+    if(wm){if(!jp)jp=wm[1]||'';if(!mnt)mnt=wm[2]||'';}
+  }
+  el('#fJP').value=jp;el('#fMnt').value=mnt;
+  el('#fMateri').value=m.materi||'';
+  el('#fTP').value=Array.isArray(m.tp)?m.tp.join('\n'):(m.tp||'');
+  if(m.model){
+    var opts=Array.from(el('#fModel').options);
+    var idx=opts.findIndex(function(o){return o.value==m.model||o.text==m.model});
+    if(idx>=0)el('#fModel').selectedIndex=idx;
+  }
+  el('#fDesc').value=m.desc||'';
+  var dnames=arr(m.dimensi).map(function(d){return String(d&&d.nama?d.nama:d).toLowerCase()});
+  document.querySelectorAll('input[name="dim"]').forEach(function(c){
+    var v=c.value.toLowerCase().split(' ')[0];
+    c.checked=dnames.some(function(dn){return dn.indexOf(v)>=0});
+  });
+  el('#fObsDim').checked=(m.obsDim!==false);
+  el('#fKelompok').checked=!!m.kelompok;
+  el('#fAntar').checked=(m.antar!==undefined)?!!m.antar:!!m.kelompok;
+  el('#fPres').checked=!!m.pres;
+}
+function exportBackup(){
+  var payload={app:'modulajar.v1',exportedAt:new Date().toISOString(),data:db};
+  var b=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='backup-modul-ajar-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  toast('Backup JSON berhasil diunduh');
+}
+function importBackup(file){
+  if(!file)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var j=JSON.parse(r.result),d=j&&j.data?j.data:j;
+      if(!d||(!d.cfg&&!d.hist))throw new Error('Format backup tidak valid');
+      db.cfg=Object.assign({},DEF.cfg,d.cfg||{});
+      db.prn=Object.assign({},DEF.prn,d.prn||{});
+      db.hist=Array.isArray(d.hist)?d.hist:[];
+      if(d.cur!==undefined)db.cur=d.cur;
+      if(d.lkpd!==undefined)db.lkpd=d.lkpd;
+      save();initUI();renderHist();
+      if(db.cur)fillFormFromMod(db.cur);
+      toast('Backup berhasil dipulihkan ('+db.hist.length+' modul)');
+    }catch(err){
+      toast('Gagal impor backup: '+(err.message||'file tidak valid'));
+    }
+  };
+  r.readAsText(file);
+}
 function newModule(){
   db.cur=null;db.lkpd=null;viewMode='mod';
   el('#fMapel').value='';el('#fKelas').value='';el('#fFase').value='';
@@ -551,11 +640,13 @@ function doPrint(){
   if(window.self!==window.top)toast('Jika dialog cetak tidak muncul di pratinjau, gunakan Unduh Word (.doc) atau buka di browser / GitHub Pages.');
 }
 function dlWord(){
-  var ac=db.prn.clr||'#EA580C',fnt=db.prn.font||'Calibri, sans-serif';
-  var css='body{font-family:'+fnt+';font-size:11pt;line-height:1.4;color:#0F172A}.kop-top{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;border-bottom:3px double #0F172A;padding-bottom:6px;margin-bottom:12px}.kop-top img{height:64px}.rpp-ban{border:1px solid '+ac+';margin-bottom:14px;text-align:center}.rpp-ban .b1{background:'+ac+';color:#fff;font-weight:700;padding:6px}.rpp-ban .b2{background:#FFF7ED;font-weight:700;padding:5px;border-top:1px solid '+ac+'}.rpp-ban .b3{background:#fff;font-weight:700;padding:5px;border-top:1px solid '+ac+'}.sec-h{font-weight:700;font-size:11.5pt;margin:14px 0 6px;padding-bottom:3px;border-bottom:2px solid '+ac+';text-transform:uppercase}.sub-h{font-weight:700;margin:8px 0 3px}.id-tbl{width:100%;border-collapse:collapse;margin-bottom:10px}.id-tbl td{padding:3px 5px;vertical-align:top}table.rt{width:100%;border-collapse:collapse;margin:6px 0 10px}.rt th,.rt td{border:1px solid '+ac+';padding:5px 7px;vertical-align:top;text-align:left}.rt th{background:'+ac+';color:#fff;text-align:center;vertical-align:middle}.ttd{display:flex;justify-content:space-between;margin-top:20px}.ttd-sp{height:48px}.pb-brk{page-break-before:always;margin-top:16px}';
-  var html='<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+el('#doc').innerHTML+'</body></html>';
+  var p=db.prn,ac=p.clr||'#EA580C',fnt=p.font||'Calibri, sans-serif';
+  var sz=p.sz=='A4'?(p.or=='landscape'?'297mm 210mm':'210mm 297mm'):(p.or=='landscape'?'330mm 215mm':'215mm 330mm');
+  var css='@page Section1{size:'+sz+';margin:'+p.mt+'mm '+p.mr+'mm '+p.mb+'mm '+p.ml+'mm;mso-header-margin:10mm;mso-footer-margin:10mm}div.Section1{page:Section1}body{font-family:'+fnt+';font-size:11pt;line-height:1.4;color:#0F172A}.kop-top{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;border-bottom:3px double #0F172A;padding-bottom:6px;margin-bottom:12px}.kop-top img{height:64px}.rpp-ban{border:1px solid '+ac+';margin-bottom:14px;text-align:center}.rpp-ban .b1{background:'+ac+';color:#fff;font-weight:700;padding:6px}.rpp-ban .b2{background:#FFF7ED;font-weight:700;padding:5px;border-top:1px solid '+ac+'}.rpp-ban .b3{background:#fff;font-weight:700;padding:5px;border-top:1px solid '+ac+'}.sec-h{font-weight:700;font-size:11.5pt;margin:14px 0 6px;padding-bottom:3px;border-bottom:2px solid '+ac+';text-transform:uppercase}.sub-h{font-weight:700;margin:8px 0 3px}.id-tbl{width:100%;border-collapse:collapse;margin-bottom:10px}.id-tbl td{padding:3px 5px;vertical-align:top}table.rt{width:100%;border-collapse:collapse;margin:6px 0 10px}.rt th,.rt td{border:1px solid '+ac+';padding:5px 7px;vertical-align:top;text-align:left}.rt th{background:'+ac+';color:#fff;text-align:center;vertical-align:middle}.ttd{display:flex;justify-content:space-between;margin-top:20px}.ttd-sp{height:48px}.pb-brk{page-break-before:always;margin-top:16px}';
+  var html='<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>'+css+'</style></head><body><div class="Section1">'+el('#doc').innerHTML+'</div></body></html>';
   var b=new Blob(['\uFEFF'+html],{type:'application/msword;charset=utf-8'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(b);a.download='modul-ajar-'+((db.cur&&db.cur.materi)||'rpp').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.doc';a.click();
+  var pfx=(viewMode=='lkpd'?'lkpd-':'modul-ajar-');
+  a.href=URL.createObjectURL(b);a.download=pfx+((db.cur&&db.cur.materi)||'dokumen').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.doc';a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast('File Word (.doc) diunduh');
 }
 function genOffline(){
@@ -584,7 +675,7 @@ function genOffline(){
     'Jigsaw':['Pembagian sub-materi '+mat+' ke kelompok asal dan mengidentifikasi fokus belajar.','Diskusi di kelompok ahli lalu kembali ke kelompok asal untuk saling mempresentasikan dan mengajarkan bagiannya.','Presentasi kelas, penguatan konsep oleh guru, dan refleksi bersama.']
   }[model]||['Murid mengamati stimulus/masalah awal terkait '+mat+' dan menggali dugaan awal.','Murid mengerjakan aktivitas/LKPD dan menyajikan hasil temuan '+mat+'.','Murid menyusun kesimpulan dan merefleksikan proses belajarnya.'];
   var m={
-    mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,waktu:waktu,model:model,obsDim:obsDim,kelompok:kel,antar:antar,pres:pres,
+    mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,jp:jp,mnt:mnt,waktu:waktu,model:model,desc:desc,obsDim:obsDim,kelompok:kel,antar:antar,pres:pres,
     identitas_murid:{pengetahuan_awal:'Murid telah mengenal konsep prasyarat sebelum mempelajari '+mat+'.',minat:'Murid tertarik pada pembelajaran interaktif, visual, dan pemecahan masalah nyata.',latar_belakang:'Kesiapan belajar murid beragam sehingga memerlukan pendampingan bertahap.',kebutuhan_belajar:'Murid memerlukan pengalaman mengamati, mencoba, berdiskusi, dan menyimpulkan melalui '+model+'.'},
     identitas_materi:{konseptual:'Memahami konsep inti dan prinsip dasar pada '+mat+'.',prosedural:'Menerapkan langkah-langkah penyelesaian masalah terkait '+mat+'.',nilai_karakter:'Ketelitian, bernalar kritis, kerja sama, dan tanggung jawab.',relevansi:'Konsep '+mat+' berkaitan erat dengan fenomena dan teknologi dalam kehidupan sehari-hari.',kesulitan:'Sedang–tinggi; memerlukan pemahaman konsep sekaligus keterampilan analisis.',struktur:['Pengantar konsep '+mat,'Prinsip dan aturan utama '+mat,'Penerapan '+mat+' pada masalah kontekstual']},
     dimensi:dims.map(function(d){return{nama:d,keterkaitan:'Murid melatih '+d+' selama eksplorasi, diskusi, dan penyusunan kesimpulan '+mat+'.',sub_elemen:'Pengembangan '+d,indikator:['Aktif mengamati dan menanya','Mengolah informasi dengan tepat','Menyimpulkan hasil pembelajaran']}}),
@@ -677,8 +768,8 @@ function loadSample(silent){
     }
   };
   db.cur=sample;
-  el('#fMateri').value='Transformasi Fungsi';
-  renderDoc(sample);
+  fillFormFromMod(sample);
+  renderDoc(sample);updLkpdBar();
   if(!silent)toast('Contoh modul dimuat');
 }
 
@@ -731,7 +822,7 @@ function genAI(){
       var f=aiDims.find(function(x){return x&&x.nama&&x.nama.toLowerCase().indexOf(dn.toLowerCase().split(' ')[0])>=0});
       return f?Object.assign({},f,{nama:dn}):{nama:dn,keterkaitan:'Murid melatih '+dn+' selama pembelajaran '+mat+'.',sub_elemen:'Pengembangan '+dn,indikator:['Menunjukkan sikap '+dn,'Aktif dalam kegiatan','Menyimpulkan hasil pembelajaran']};
     });
-    m.mapel=mapel;m.kelas=kelas;m.fase=fase;m.smt=smt;m.materi=mat;m.waktu=waktu;m.model=model;m.obsDim=obsDim;m.kelompok=kel;m.antar=antar;m.pres=pres;
+    m.mapel=mapel;m.kelas=kelas;m.fase=fase;m.smt=smt;m.materi=mat;m.jp=jp;m.mnt=mnt;m.waktu=waktu;m.model=model;m.desc=desc;m.obsDim=obsDim;m.kelompok=kel;m.antar=antar;m.pres=pres;
     var hid=Date.now();m._hid=hid;db.cur=m;
     db.hist.unshift({id:hid,judul:mat+' ('+mapel+' · '+kelas+' Fase '+fase+')',tgl:new Date().toLocaleDateString('id-ID'),data:m,lkpd:null});
     if(db.hist.length>20)db.hist=db.hist.slice(0,20);
@@ -852,11 +943,42 @@ function updLkpdBar(){
   var bar=el('#lkpdBar'),hasM=!!db.cur,hasL=!!db.lkpd;
   if(bar)bar.hidden=!hasM;
   el('#docTabs').hidden=!hasL;
-  el('#lkpdFixRow').hidden=!hasL;
+  el('#modFixRow').hidden=!(hasM&&viewMode=='mod');
+  el('#lkpdFixRow').hidden=!(hasL&&viewMode=='lkpd');
   el('#vMod').className=(viewMode=='mod'?'on':'');
   el('#vLkpd').className=(viewMode=='lkpd'?'on':'');
   el('#lkpdMsg').textContent=hasL?'Tampilan aktif: '+(viewMode=='lkpd'?'LKPD Siswa':'Modul Ajar'):'Modul siap! Perlu sekalian buat LKPD sesuai langkah & metode modul ini?';
   el('#btnLkpd').textContent=hasL?'Buat Ulang LKPD':'Buat LKPD dari Modul Ini';
+}
+function fixModul(){
+  var m=db.cur;if(!m){toast('Buat atau buka Modul Ajar terlebih dahulu');return}
+  var req=el('#modFixInp').value.trim();if(!req){toast('Tulis arahan perbaikan modul dulu');return}
+  if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API untuk perbaikan AI');setTab('set');return}
+  var btn=el('#btnFixMod');btn.disabled=true;btn.textContent='Memperbaiki…';
+  var cleanM=Object.assign({},m);delete cleanM.customHtml;delete cleanM._hid;
+  var prompt='Perbaiki Rencana Pembelajaran Mendalam (Modul Ajar) berikut dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) sesuai arahan guru.\n'
+    +'Arahan perbaikan dari guru: '+req+'\n\n'
+    +'Data Modul Ajar saat ini:\n'+JSON.stringify(cleanM)+'\n\n'
+    +'Pertahankan struktur JSON persis seperti data di atas. PENTING: Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX $...$.';
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(db.cfg.key),{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})
+  }).then(function(r){return r.json()}).then(function(d){
+    btn.disabled=false;btn.textContent='Perbaiki Modul';
+    var raw=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text;
+    if(!raw)throw new Error((d&&d.error&&d.error.message)||'Respons kosong');
+    raw=raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
+    var NM=JSON.parse(raw);
+    NM.mapel=NM.mapel||m.mapel;NM.kelas=NM.kelas||m.kelas;NM.fase=NM.fase||m.fase;NM.smt=NM.smt||m.smt;
+    NM.materi=NM.materi||m.materi;NM.jp=m.jp;NM.mnt=m.mnt;NM.waktu=NM.waktu||m.waktu;NM.model=NM.model||m.model;NM.desc=m.desc;
+    NM.obsDim=m.obsDim;NM.kelompok=m.kelompok;NM.antar=m.antar;NM.pres=m.pres;NM._hid=m._hid;
+    db.cur=NM;
+    if(NM._hid){var hi=db.hist.find(function(x){return x.id==NM._hid});if(hi)hi.data=NM}
+    viewMode='mod';save();fillFormFromMod(NM);renderDoc(NM);updLkpdBar();el('#modFixInp').value='';toast('Modul ajar berhasil diperbaiki!');
+  }).catch(function(err){
+    btn.disabled=false;btn.textContent='Perbaiki Modul';
+    toast('Gagal memperbaiki modul: '+(err.message||'coba lagi'));
+  });
 }
 function fixLKPD(){
   var L=db.lkpd;if(!L){toast('Buat LKPD terlebih dahulu');return}
@@ -954,7 +1076,7 @@ function renderHist(){
     return'<div class="hist-item"><div><b>'+esc(h.judul)+'</b>'+(h.lkpd?' <span style="background:#FFF7ED;color:#EA580C;border:1px solid #FDBA74;font-size:.68rem;padding:0 6px;border-radius:99px;font-weight:700">+ LKPD</span>':'')+'<div style="color:var(--mu);font-size:.76rem">'+esc(h.tgl)+'</div></div><div class="row"><button class="b g" style="padding:.3rem .6rem;font-size:.78rem" onclick="openHist('+i+')">Buka</button><button class="b d" style="padding:.3rem .6rem;font-size:.78rem" onclick="delHist('+i+')">Hapus</button></div></div>';
   }).join('');
 }
-function openHist(i){db.cur=db.hist[i].data;db.lkpd=db.hist[i].lkpd||null;viewMode='mod';save();renderDoc(db.cur);updLkpdBar();setTab('form');toast('Modul dibuka')}
+function openHist(i){db.cur=db.hist[i].data;db.lkpd=db.hist[i].lkpd||null;viewMode='mod';save();fillFormFromMod(db.cur);renderDoc(db.cur);updLkpdBar();setTab('form');toast('Modul dibuka')}
 function delHist(i){db.hist.splice(i,1);save();renderHist();toast('Modul dihapus')}
 
 var aiMsgs=[{r:'b',t:'Halo! Saya OptimatikAI. Silakan tanya apa saja seputar modul ajar, ide kegiatan belajar, soal HOTS, atau topik mata pelajaran Anda.'}];
