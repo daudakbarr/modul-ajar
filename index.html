@@ -28,22 +28,27 @@ button.d{background:#fff;color:var(--wr);border:1px solid var(--wr)}
 .pills{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
 .pills button{border:1px solid var(--ln);background:#fff;color:var(--pr);border-radius:99px;padding:.35rem .85rem;font:inherit;font-size:.82rem;cursor:pointer}
 .pills button.on{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
-.doc-wrap{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:1.8rem 2rem;box-shadow:0 6px 24px rgba(15,23,42,.06);min-height:700px}
+.doc-wrap{--doc-ac:#EA580C;background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:1.8rem 2rem;box-shadow:0 6px 24px rgba(15,23,42,.06);min-height:700px}
 .doc-wrap[contenteditable="true"]{outline:2px dashed var(--pr);outline-offset:4px}
-.rpp-ban{border:1px solid #FDBA74;margin-bottom:1.1rem;text-align:center}
-.rpp-ban .b1{background:#EA580C;color:#fff;font-weight:700;padding:.45rem;font-size:.95rem}
-.rpp-ban .b2{background:#FFF7ED;font-weight:700;padding:.35rem;border-top:1px solid #FDBA74;font-size:.95rem}
-.rpp-ban .b3{background:#fff;font-weight:700;padding:.35rem;border-top:1px solid #FDBA74;font-size:.9rem}
-.sec-h{font-weight:700;font-size:.98rem;margin:1.1rem 0 .45rem;padding-bottom:.3rem;border-bottom:3px double #EA580C;color:#0F172A;text-transform:uppercase}
+.kop-top{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;border-bottom:3px double #0F172A;padding-bottom:8px;margin-bottom:14px}
+.kop-top img{height:68px;width:auto;max-width:78px;object-fit:contain;flex:none}
+.kop-txt{flex:1}.kop-1{font-weight:600;font-size:.95rem;line-height:1.25}.kop-2{font-weight:700;font-size:1.22rem;line-height:1.25}.kop-3{font-size:.78rem;color:#475569;line-height:1.3}
+.up-box{display:flex;align-items:center;gap:.65rem;margin-top:.3rem}
+.up-prev{width:3.2rem;height:3.2rem;border-radius:10px;border:1px solid var(--ln);background:var(--bg);object-fit:contain;padding:3px;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:.7rem;flex:none}
+.rpp-ban{border:1px solid color-mix(in srgb,var(--doc-ac) 45%,#fff);margin-bottom:1.1rem;text-align:center}
+.rpp-ban .b1{background:var(--doc-ac);color:#fff;font-weight:700;padding:.45rem;font-size:.95rem}
+.rpp-ban .b2{background:color-mix(in srgb,var(--doc-ac) 10%,#fff);font-weight:700;padding:.35rem;border-top:1px solid color-mix(in srgb,var(--doc-ac) 45%,#fff);font-size:.95rem}
+.rpp-ban .b3{background:#fff;font-weight:700;padding:.35rem;border-top:1px solid color-mix(in srgb,var(--doc-ac) 45%,#fff);font-size:.9rem}
+.sec-h{font-weight:700;font-size:.98rem;margin:1.1rem 0 .45rem;padding-bottom:.3rem;border-bottom:3px double var(--doc-ac);color:#0F172A;text-transform:uppercase}
 .sub-h{font-weight:700;font-size:.92rem;margin:.7rem 0 .25rem}
 .id-tbl{width:100%;border-collapse:collapse;margin:.4rem 0 .8rem;font-size:.9rem}
 .id-tbl td{padding:3px 6px;vertical-align:top}
 .id-tbl td:first-child{width:175px;font-weight:600}
 .id-tbl td:nth-child(2){width:14px;text-align:center}
 table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85rem}
-.rt th,.rt td{border:1px solid #FDBA74;padding:5px 7px;vertical-align:top;text-align:left}
-.rt th{background:#EA580C;color:#fff;font-weight:700}
-.rt tr:nth-child(even) td{background:#FFF7ED}
+.rt th,.rt td{border:1px solid color-mix(in srgb,var(--doc-ac) 45%,#fff);padding:5px 7px;vertical-align:top;text-align:left}
+.rt th{background:var(--doc-ac);color:#fff;font-weight:700}
+.rt tr:nth-child(even) td{background:color-mix(in srgb,var(--doc-ac) 8%,#fff)}
 .ttd{display:flex;justify-content:space-between;margin-top:1.5rem;gap:2rem;page-break-inside:avoid;font-size:.9rem}
 .ttd-sp{height:3.2rem}
 .pb-brk{page-break-before:always;margin-top:1.4rem;padding-top:1rem;border-top:1px dashed #CBD5E1}
@@ -88,8 +93,11 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
               <option value="Kimia">Kimia</option>
             </select>
           </label>
-          <label class="f">Kelas / Fase
-            <input id="fKelas" value="XII / F">
+          <label class="f">Kelas
+            <input id="fKelas" value="XII">
+          </label>
+          <label class="f">Fase
+            <input id="fFase" value="F">
           </label>
           <label class="f">Semester
             <select id="fSmt">
@@ -127,6 +135,31 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
           <input type="checkbox" id="fKelompok" checked>
           Sertakan Penilaian Kelompok / LKPD &amp; Antar Teman
         </label>
+        <div class="fg" style="margin-bottom:.65rem">
+          <label class="f">Jenis Soal Formatif
+            <select id="fJenisForm" onchange="toggleOpsiPG()">
+              <option value="Pilihan Ganda">Pilihan Ganda (PG)</option>
+              <option value="PG Kompleks">PG Kompleks</option>
+              <option value="Esai / Uraian">Esai / Uraian</option>
+              <option value="Benar - Salah">Benar – Salah</option>
+            </select>
+          </label>
+          <label class="f" id="wrapOpsiPG">Pilihan Jawaban PG
+            <select id="fOpsiPG">
+              <option value="5" selected>5 Pilihan (A–E)</option>
+              <option value="4">4 Pilihan (A–D)</option>
+              <option value="3">3 Pilihan (A–C)</option>
+            </select>
+          </label>
+          <label class="f">Jenis Soal Remedial
+            <select id="fJenisRem" onchange="toggleOpsiPG()">
+              <option value="Pilihan Ganda">Pilihan Ganda (PG)</option>
+              <option value="PG Kompleks">PG Kompleks</option>
+              <option value="Esai / Uraian">Esai / Uraian</option>
+              <option value="Benar - Salah">Benar – Salah</option>
+            </select>
+          </label>
+        </div>
         <div class="fg">
           <label class="f">Jml Soal Formatif
             <input id="fNForm" type="number" min="1" max="15" value="5">
@@ -150,8 +183,19 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
       </div>
 
       <div class="card">
-        <h2>3. Pengaturan Kertas PDF</h2>
+        <h2>3. Kertas, Font &amp; Warna</h2>
         <div class="fg" style="grid-template-columns:1fr 1fr">
+          <label class="f">Jenis Font
+            <select id="dFont" onchange="saveStyle()">
+              <option value="'Times New Roman', Times, serif">Times New Roman</option>
+              <option value="Calibri, 'Segoe UI', sans-serif">Calibri</option>
+              <option value="Arial, Helvetica, sans-serif">Arial</option>
+              <option value="Aptos, 'Segoe UI', Calibri, sans-serif">Aptos</option>
+            </select>
+          </label>
+          <label class="f">Warna Tema
+            <input id="dClr" type="color" value="#EA580C" style="height:38px;padding:2px" onchange="saveStyle()">
+          </label>
           <label class="f">Ukuran Kertas
             <select id="pSz" onchange="savePrn()">
               <option value="F4">F4 (215 x 330 mm)</option>
@@ -174,8 +218,22 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 
     <div id="pSet" hidden>
       <div class="card">
-        <h2>Identitas Sekolah &amp; Pengesahan</h2>
+        <h2>Logo Kop Surat (Paling Atas)</h2>
+        <div style="margin-bottom:.75rem">
+          <div style="font-size:.82rem;color:var(--mu);font-weight:600">Logo Provinsi (Kiri Kop)</div>
+          <div class="up-box"><img id="prevProv" class="up-prev" hidden alt="Prov"><div id="phProv" class="up-prev">Prov</div><label class="b" style="cursor:pointer;flex:1">Pilih Logo<input type="file" accept="image/*" hidden onchange="setImg('logoProv',this.files[0])"></label><button id="delProv" class="b d" hidden onclick="delImg('logoProv')">Hapus</button></div>
+        </div>
+        <div>
+          <div style="font-size:.82rem;color:var(--mu);font-weight:600">Logo Sekolah (Kanan Kop)</div>
+          <div class="up-box"><img id="prevSek" class="up-prev" hidden alt="Sekolah"><div id="phSek" class="up-prev">Sekolah</div><label class="b" style="cursor:pointer;flex:1">Pilih Logo<input type="file" accept="image/*" hidden onchange="setImg('logo',this.files[0])"></label><button id="delSek" class="b d" hidden onclick="delImg('logo')">Hapus</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Identitas Kop, Guru &amp; Kepala Sekolah</h2>
+        <label class="f">Baris 1 Kop<input id="sK1" onchange="saveCfg()"></label><br>
+        <label class="f">Baris 2 Kop<input id="sK2" onchange="saveCfg()"></label><br>
         <label class="f">Nama Instansi / Sekolah<input id="sSek" onchange="saveCfg()"></label><br>
+        <label class="f">Alamat / Kontak Sekolah<input id="sAl" placeholder="Jl. ..., Pandeglang" onchange="saveCfg()"></label><br>
         <label class="f">Kota<input id="sKota" onchange="saveCfg()"></label><br>
         <label class="f">Nama Guru / Penyusun<input id="sGuru" onchange="saveCfg()"></label><br>
         <label class="f">NIP Guru<input id="sNipG" onchange="saveCfg()"></label><br>
@@ -207,8 +265,8 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 var K='modulajar.v1';
 var DIMS=['Keimanan & Ketakwaan','Kewargaan','Penalaran Kritis','Kreativitas','Kolaborasi','Kemandirian','Kesehatan','Komunikasi'];
 var DEF={
-  cfg:{sek:'SMA Negeri 6 Pandeglang',kota:'Pandeglang',guru:'Daud Akbar, M.Pd',nipg:'199310022025211024',kep:'H. Nursalim, S.Pd., M.A',nipk:'19720821 199903 1 003',key:''},
-  prn:{sz:'F4',or:'portrait',mt:20,mb:15,ml:18,mr:15},
+  cfg:{k1:'PEMERINTAH PROVINSI BANTEN',k2:'DINAS PENDIDIKAN DAN KEBUDAYAAN',sek:'SMA NEGERI 6 PANDEGLANG',al:'',kota:'Pandeglang',guru:'Daud Akbar, M.Pd',nipg:'199310022025211024',kep:'H. Nursalim, S.Pd., M.A',nipk:'19720821 199903 1 003',logoProv:'',logo:'',key:''},
+  prn:{sz:'F4',or:'portrait',mt:20,mb:15,ml:18,mr:15,font:"Calibri, 'Segoe UI', sans-serif",clr:'#EA580C'},
   hist:[],
   cur:null
 };
@@ -233,30 +291,54 @@ function setTab(t){
   });
   if(t=='hist')renderHist();
 }
+function toggleOpsiPG(){
+  var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value;
+  el('#wrapOpsiPG').hidden=!(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0||jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0);
+}
 function syncFase(){
   var m=el('#fMapel').value;
-  el('#fKelas').value=(m=='Kimia'?'X / E':'XII / F');
+  el('#fKelas').value=(m=='Kimia'?'X':'XII');
+  el('#fFase').value=(m=='Kimia'?'E':'F');
 }
 function initUI(){
   el('#dimBox').innerHTML=DIMS.map(function(d,i){
     var chk=(d=='Penalaran Kritis'||d=='Kolaborasi')?'checked':'';
     return'<label class="chk"><input type="checkbox" name="dim" value="'+esc(d)+'" '+chk+'>'+esc(d)+'</label>';
   }).join('');
+  el('#sK1').value=db.cfg.k1;el('#sK2').value=db.cfg.k2;el('#sAl').value=db.cfg.al;
   el('#sSek').value=db.cfg.sek;el('#sKota').value=db.cfg.kota;
   el('#sGuru').value=db.cfg.guru;el('#sNipG').value=db.cfg.nipg;
   el('#sKep').value=db.cfg.kep;el('#sNipK').value=db.cfg.nipk;
   el('#sKey').value=db.cfg.key;
+  el('#dFont').value=db.prn.font;el('#dClr').value=db.prn.clr;
   el('#pSz').value=db.prn.sz;el('#pOr').value=db.prn.or;
   el('#pMt').value=db.prn.mt;el('#pMb').value=db.prn.mb;
   el('#pMl').value=db.prn.ml;el('#pMr').value=db.prn.mr;
+  updLogoPrev();applyStyle();
   if(!db.cur)loadSample(true);else renderDoc(db.cur);
 }
+function updLogoPrev(){
+  var lp=db.cfg.logoProv,ls=db.cfg.logo;
+  el('#prevProv').hidden=!lp;el('#phProv').hidden=!!lp;el('#delProv').hidden=!lp;if(lp)el('#prevProv').src=lp;
+  el('#prevSek').hidden=!ls;el('#phSek').hidden=!!ls;el('#delSek').hidden=!ls;if(ls)el('#prevSek').src=ls;
+}
+function applyStyle(){
+  var d=el('#doc');
+  d.style.fontFamily=db.prn.font;
+  d.style.setProperty('--doc-ac',db.prn.clr);
+}
+function saveStyle(){
+  db.prn.font=el('#dFont').value;db.prn.clr=el('#dClr').value;
+  save();applyStyle();
+}
+function setImg(k,f){if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var mx=180,w=im.width,h=im.height;if(w>h&&w>mx){h=Math.round(h*mx/w);w=mx}else if(h>=w&&h>mx){w=Math.round(w*mx/h);h=mx}var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);db.cfg[k]=cv.toDataURL('image/png',0.85);save();updLogoPrev();if(db.cur)renderDoc(db.cur);toast('Logo disimpan')};im.src=r.result};r.readAsDataURL(f)}
+function delImg(k){db.cfg[k]='';save();updLogoPrev();if(db.cur)renderDoc(db.cur);toast('Logo dihapus')}
 function saveCfg(){
-  db.cfg={sek:el('#sSek').value,kota:el('#sKota').value,guru:el('#sGuru').value,nipg:el('#sNipG').value,kep:el('#sKep').value,nipk:el('#sNipK').value,key:el('#sKey').value.trim()};
+  db.cfg=Object.assign({},db.cfg,{k1:el('#sK1').value,k2:el('#sK2').value,al:el('#sAl').value,sek:el('#sSek').value,kota:el('#sKota').value,guru:el('#sGuru').value,nipg:el('#sNipG').value,kep:el('#sKep').value,nipk:el('#sNipK').value,key:el('#sKey').value.trim()});
   save();if(db.cur)renderDoc(db.cur);toast('Pengaturan disimpan');
 }
 function savePrn(){
-  db.prn={sz:el('#pSz').value,or:el('#pOr').value,mt:+el('#pMt').value||0,mb:+el('#pMb').value||0,ml:+el('#pMl').value||0,mr:+el('#pMr').value||0};
+  db.prn=Object.assign({},db.prn,{sz:el('#pSz').value,or:el('#pOr').value,mt:+el('#pMt').value||0,mb:+el('#pMb').value||0,ml:+el('#pMl').value||0,mr:+el('#pMr').value||0});
   save();
 }
 function toggleEdit(){
@@ -273,7 +355,8 @@ function doPrint(){
   if(window.self!==window.top)toast('Jika dialog cetak tidak muncul di pratinjau, gunakan Unduh Word (.doc) atau buka di browser / GitHub Pages.');
 }
 function dlWord(){
-  var css='body{font-family:Segoe UI,Calibri,sans-serif;font-size:11pt;line-height:1.4;color:#0F172A}.rpp-ban{border:1px solid #FDBA74;margin-bottom:14px;text-align:center}.rpp-ban .b1{background:#EA580C;color:#fff;font-weight:700;padding:6px}.rpp-ban .b2{background:#FFF7ED;font-weight:700;padding:5px;border-top:1px solid #FDBA74}.rpp-ban .b3{background:#fff;font-weight:700;padding:5px;border-top:1px solid #FDBA74}.sec-h{font-weight:700;font-size:11.5pt;margin:14px 0 6px;padding-bottom:3px;border-bottom:2px solid #EA580C;text-transform:uppercase}.sub-h{font-weight:700;margin:8px 0 3px}.id-tbl{width:100%;border-collapse:collapse;margin-bottom:10px}.id-tbl td{padding:3px 5px;vertical-align:top}table.rt{width:100%;border-collapse:collapse;margin:6px 0 10px}.rt th,.rt td{border:1px solid #FDBA74;padding:5px 7px;vertical-align:top;text-align:left}.rt th{background:#EA580C;color:#fff}.ttd{display:flex;justify-content:space-between;margin-top:20px}.ttd-sp{height:48px}.pb-brk{page-break-before:always;margin-top:16px}';
+  var ac=db.prn.clr||'#EA580C',fnt=db.prn.font||'Calibri, sans-serif';
+  var css='body{font-family:'+fnt+';font-size:11pt;line-height:1.4;color:#0F172A}.kop-top{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;border-bottom:3px double #0F172A;padding-bottom:6px;margin-bottom:12px}.kop-top img{height:64px}.rpp-ban{border:1px solid '+ac+';margin-bottom:14px;text-align:center}.rpp-ban .b1{background:'+ac+';color:#fff;font-weight:700;padding:6px}.rpp-ban .b2{background:#FFF7ED;font-weight:700;padding:5px;border-top:1px solid '+ac+'}.rpp-ban .b3{background:#fff;font-weight:700;padding:5px;border-top:1px solid '+ac+'}.sec-h{font-weight:700;font-size:11.5pt;margin:14px 0 6px;padding-bottom:3px;border-bottom:2px solid '+ac+';text-transform:uppercase}.sub-h{font-weight:700;margin:8px 0 3px}.id-tbl{width:100%;border-collapse:collapse;margin-bottom:10px}.id-tbl td{padding:3px 5px;vertical-align:top}table.rt{width:100%;border-collapse:collapse;margin:6px 0 10px}.rt th,.rt td{border:1px solid '+ac+';padding:5px 7px;vertical-align:top;text-align:left}.rt th{background:'+ac+';color:#fff}.ttd{display:flex;justify-content:space-between;margin-top:20px}.ttd-sp{height:48px}.pb-brk{page-break-before:always;margin-top:16px}';
   var html='<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+el('#doc').innerHTML+'</body></html>';
   var b=new Blob(['\uFEFF'+html],{type:'application/msword;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download='modul-ajar-'+((db.cur&&db.cur.materi)||'rpp').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.doc';a.click();
@@ -281,15 +364,19 @@ function dlWord(){
 }
 function genOffline(){
   var mat=el('#fMateri').value.trim()||'Materi Pembelajaran';
-  var mapel=el('#fMapel').value,kelas=el('#fKelas').value,smt=el('#fSmt').value,waktu=el('#fWaktu').value;
+  var mapel=el('#fMapel').value,kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
   var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,kel=el('#fKelompok').checked;
+  var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
+  var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
+  var huruf=nop==5?'A-E':nop==4?'A-D':'A-C';
   var dims=getDims();if(!dims.length)dims=['Penalaran Kritis'];
   var tps=tpRaw?tpRaw.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean):['Memahami konsep dasar '+mat+' secara mendalam.','Menerapkan konsep '+mat+' untuk menyelesaikan masalah kontekstual.','Menyimpulkan hasil eksplorasi dan diskusi mengenai '+mat+'.'];
-  var mkSoal=function(n,pfx){var a=[];for(var i=1;i<=n;i++)a.push({tanya:pfx+' '+i+' tentang '+mat+' (silakan sesuaikan isi soal).',opsi:['A. Pilihan A','B. Pilihan B','C. Pilihan C','D. Pilihan D'],kunci:'A'});return a};
+  var abj=['A','B','C','D','E'].slice(0,nop);
+  var mkSoal=function(n,pfx,jns){var a=[];for(var i=1;i<=n;i++){if(jns=='Esai / Uraian')a.push({tanya:pfx+' (Esai) '+i+' tentang '+mat+'.',opsi:[],kunci:'Sesuaikan kunci uraian '+i});else if(jns=='Benar - Salah')a.push({tanya:pfx+' (Benar/Salah) '+i+': Pernyataan tentang '+mat+'.',opsi:['Benar','Salah'],kunci:'Benar'});else{var ops=abj.map(function(L){return L+'. Pilihan '+L});a.push({tanya:pfx+' ('+jns+') '+i+' tentang '+mat+'.',opsi:ops,kunci:jns=='PG Kompleks'?'A, C':'A'})}}return a};
   var mkUraian=function(n){var a=[];for(var i=1;i<=n;i++)a.push({tanya:'Soal analisis '+i+' penerapan '+mat+' dalam konteks nyata.',kunci:'Kunci jawaban soal '+i+' (sesuaikan).'});return a};
   var m={
-    mapel:mapel,kelas:kelas,smt:smt,materi:mat,waktu:waktu,model:model,kelompok:kel,
+    mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,waktu:waktu,model:model,kelompok:kel,
     identitas_murid:{pengetahuan_awal:'Murid telah mengenal konsep prasyarat sebelum mempelajari '+mat+'.',minat:'Murid tertarik pada pembelajaran interaktif, visual, dan pemecahan masalah nyata.',latar_belakang:'Kesiapan belajar murid beragam sehingga memerlukan pendampingan bertahap.',kebutuhan_belajar:'Murid memerlukan pengalaman mengamati, mencoba, berdiskusi, dan menyimpulkan melalui '+model+'.'},
     identitas_materi:{konseptual:'Memahami konsep inti dan prinsip dasar pada '+mat+'.',prosedural:'Menerapkan langkah-langkah penyelesaian masalah terkait '+mat+'.',nilai_karakter:'Ketelitian, bernalar kritis, kerja sama, dan tanggung jawab.',relevansi:'Konsep '+mat+' berkaitan erat dengan fenomena dan teknologi dalam kehidupan sehari-hari.',kesulitan:'Sedang–tinggi; memerlukan pemahaman konsep sekaligus keterampilan analisis.',struktur:['Pengantar konsep '+mat,'Prinsip dan aturan utama '+mat,'Penerapan '+mat+' pada masalah kontekstual']},
     dimensi:dims.map(function(d){return{nama:d,keterkaitan:'Murid melatih '+d+' selama eksplorasi, diskusi, dan penyusunan kesimpulan '+mat+'.',sub_elemen:'Pengembangan '+d,indikator:['Aktif mengamati dan menanya','Mengolah informasi dengan tepat','Menyimpulkan hasil pembelajaran']}}),
@@ -301,12 +388,12 @@ function genOffline(){
     lingkungan:{fisik:'Pengaturan tempat duduk mendukung diskusi dan interaksi.',virtual:'Pemanfaatan media digital/presentasi dan kuis formatif.',budaya:'Budaya rasa ingin tahu, saling menghargai, dan berpikir kritis.'},
     digital:['Media presentasi / simulasi konsep '+mat+'.','LKPD / lembar aktivitas terstruktur.','Tes formatif di akhir pembelajaran.'],
     pengalaman:{awal:['Pendidik membuka pelajaran dengan salam, doa, dan mengecek kesiapan murid.','Menyanyikan Lagu Indonesia Raya, menanyakan kabar, dan merefleksikan kesepakatan kelas.','Memberikan apersepsi kontekstual terkait '+mat+' dan menyampaikan tujuan pembelajaran.'],memahami:['Murid mengamati stimulus/masalah awal terkait '+mat+'.','Pendidik memberi pertanyaan pemantik untuk menggali dugaan awal murid.'],mengaplikasi:['Murid mengerjakan aktivitas/LKPD dan menganalisis permasalahan '+mat+'.','Pendidik memberikan scaffolding dan memfasilitasi presentasi/verifikasi hasil.'],merefleksi:['Murid menyusun kesimpulan konsep '+mat+' dan merefleksikan proses belajarnya.','Pendidik memberi penguatan dan meluruskan miskonsepsi.'],penutup:['Menyimpulkan materi '+mat+' bersama-sama dan mengerjakan tes formatif.','Memberikan umpan balik, tindak lanjut, serta menutup dengan doa dan salam.']},
-    asesmen:{awal:{bentuk:'Tanya jawab lisan & apersepsi',deskripsi:'Mengukur kesiapan awal murid sebelum mempelajari '+mat+'.',kegiatan:['Menjawab pertanyaan pemantik','Mengaitkan pengetahuan prasyarat']},proses:{bentuk:'Observasi aktivitas & hasil kerja',deskripsi:'Menilai keaktifan, ketepatan analisis, dan kerja sama selama kegiatan inti.',kegiatan:['Mengikuti eksplorasi','Mengerjakan latihan/LKPD','Menyampaikan pendapat']},akhir:{bentuk:'Tes tertulis individu ('+nf+' soal)',deskripsi:'Mengukur ketercapaian tujuan pembelajaran '+mat+'.',soal:mkSoal(nf,'Soal formatif')}},
-    remedial:{kegiatan:'Pembelajaran ulang bertahap melalui bimbingan dan latihan soal terstruktur.',soal:mkSoal(nr,'Soal remedial')},
+    asesmen:{awal:{bentuk:'Tanya jawab lisan & apersepsi',deskripsi:'Mengukur kesiapan awal murid sebelum mempelajari '+mat+'.',kegiatan:['Menjawab pertanyaan pemantik','Mengaitkan pengetahuan prasyarat']},proses:{bentuk:'Observasi aktivitas & hasil kerja',deskripsi:'Menilai keaktifan, ketepatan analisis, dan kerja sama selama kegiatan inti.',kegiatan:['Mengikuti eksplorasi','Mengerjakan latihan/LKPD','Menyampaikan pendapat']},akhir:{bentuk:'Tes tertulis individu ('+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' '+nop+' pilihan':'')+', '+nf+' soal)',deskripsi:'Mengukur ketercapaian tujuan pembelajaran '+mat+'.',soal:mkSoal(nf,'Soal formatif',jf)}},
+    remedial:{kegiatan:'Pembelajaran ulang bertahap melalui bimbingan dan latihan soal terstruktur ('+jr+').',soal:mkSoal(nr,'Soal remedial',jr)},
     pengayaan:{kegiatan:'Pemecahan masalah kontekstual tingkat lanjut terkait '+mat+'.',soal:mkUraian(np)}
   };
   db.cur=m;
-  db.hist.unshift({id:Date.now(),judul:mat+' ('+mapel+' · '+kelas+')',tgl:new Date().toLocaleDateString('id-ID'),data:m});
+  db.hist.unshift({id:Date.now(),judul:mat+' ('+mapel+' · '+kelas+' Fase '+fase+')',tgl:new Date().toLocaleDateString('id-ID'),data:m});
   if(db.hist.length>20)db.hist=db.hist.slice(0,20);
   save();renderDoc(m);toast('Draf modul berhasil dibuat (bisa langsung diedit)');
 }
@@ -315,7 +402,7 @@ function getDims(){return Array.from(document.querySelectorAll('input[name="dim"
 
 function loadSample(silent){
   var sample={
-    mapel:'Matematika Umum',kelas:'XII / F',smt:'1 (Ganjil)',materi:'Transformasi Fungsi',waktu:'2 JP (2 x 45 menit)',
+    mapel:'Matematika Umum',kelas:'XII',fase:'F',smt:'1 (Ganjil)',materi:'Transformasi Fungsi',waktu:'2 JP (2 x 45 menit)',
     model:'Guided Discovery Learning',kelompok:true,
     identitas_murid:{
       pengetahuan_awal:'Murid telah memahami bidang Kartesius dan koordinat titik serta mengenal transformasi geometri dasar, namun kemampuan menghubungkan perubahan posisi dengan aturan koordinat perlu diperkuat.',
@@ -391,17 +478,19 @@ function genAI(){
   var mat=el('#fMateri').value.trim();
   if(!mat){toast('Isi Materi Pokok terlebih dahulu');return}
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API');setTab('set');return}
-  var mapel=el('#fMapel').value,kelas=el('#fKelas').value,smt=el('#fSmt').value,waktu=el('#fWaktu').value;
+  var mapel=el('#fMapel').value,kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
   var tp=el('#fTP').value.trim(),model=el('#fModel').value,kel=el('#fKelompok').checked;
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
   var dims=getDims();if(!dims.length)dims=['Penalaran Kritis'];
 
   var btn=el('#btnGen');btn.disabled=true;btn.textContent='Menyusun modul…';
   var prompt='Buat Rencana Pembelajaran Mendalam (RPP Mendalam Kurikulum Merdeka) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) dengan spesifikasi:\n'
-    +'- Mata Pelajaran: '+mapel+'\n- Kelas / Fase: '+kelas+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+'\n'
+    +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+'\n'
     +(tp?'- Tujuan Pembelajaran yang diminta guru: '+tp+'\n':'- Rumuskan 3-4 Tujuan Pembelajaran yang terukur.\n')
     +'- Dimensi Profil Lulusan: '+dims.join(', ')+'\n'
-    +'- Jumlah soal Asesmen Akhir (PG 4 opsi A-D): '+nf+'\n- Jumlah soal Remedial (PG 4 opsi A-D): '+nr+'\n- Jumlah soal Pengayaan (Uraian): '+np+'\n\n'
+    +'- Asesmen Akhir: '+nf+' soal jenis '+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jf=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
+    +'- Remedial: '+nr+' soal jenis '+jr+(jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jr=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
+    +'- Pengayaan: '+np+' soal Uraian\n\n'
     +'Struktur JSON wajib persis seperti skema berikut:\n'
     +'{"identitas_murid":{"pengetahuan_awal":"...","minat":"...","latar_belakang":"...","kebutuhan_belajar":"..."},'
     +'"identitas_materi":{"konseptual":"...","prosedural":"...","nilai_karakter":"...","relevansi":"...","kesulitan":"...","struktur":["..."]},'
@@ -411,7 +500,7 @@ function genAI(){
     +'"kemitraan":"...","lingkungan":{"fisik":"...","virtual":"...","budaya":"..."},'
     +'"digital":["..."],'
     +'"pengalaman":{"awal":["..."],"memahami":["..."],"mengaplikasi":["..."],"merefleksi":["..."],"penutup":["..."]},'
-    +'"asesmen":{"awal":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"proses":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"akhir":{"bentuk":"Tes tertulis individu (Pilihan Ganda)","deskripsi":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ..."],"kunci":"A"}]}},'
+    +'"asesmen":{"awal":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"proses":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"akhir":{"bentuk":"Tes tertulis individu ('+jf+')","deskripsi":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ...","E. ..."],"kunci":"A"}]}},'
     +'"remedial":{"kegiatan":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ..."],"kunci":"A"}]},'
     +'"pengayaan":{"kegiatan":"...","soal":[{"tanya":"...","kunci":"..."}]}}';
 
@@ -424,9 +513,9 @@ function genAI(){
     if(!raw)throw new Error((d&&d.error&&d.error.message)||'Respons kosong');
     raw=raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
     var m=JSON.parse(raw);
-    m.mapel=mapel;m.kelas=kelas;m.smt=smt;m.materi=mat;m.waktu=waktu;m.model=model;m.kelompok=kel;
+    m.mapel=mapel;m.kelas=kelas;m.fase=fase;m.smt=smt;m.materi=mat;m.waktu=waktu;m.model=model;m.kelompok=kel;
     db.cur=m;
-    db.hist.unshift({id:Date.now(),judul:mat+' ('+mapel+' · '+kelas+')',tgl:new Date().toLocaleDateString('id-ID'),data:m});
+    db.hist.unshift({id:Date.now(),judul:mat+' ('+mapel+' · '+kelas+' Fase '+fase+')',tgl:new Date().toLocaleDateString('id-ID'),data:m});
     if(db.hist.length>20)db.hist=db.hist.slice(0,20);
     save();renderDoc(m);toast('Modul ajar berhasil dibuat!');
   }).catch(function(err){
@@ -496,8 +585,10 @@ function renderDoc(m){
     +sp.map(function(q,i){return'<div style="margin:.45rem 0"><b>Soal '+(i+1)+':</b> '+esc(q.tanya)+'</div>'}).join('')
     +'<div class="sub-h">Kunci Jawaban Pengayaan</div>'+li(sp.map(function(q){return q.kunci}))+'</div>';
 
-  el('#doc').innerHTML='<div class="rpp-ban"><div class="b1">RENCANA PEMBELAJARAN MENDALAM (RPP MENDALAM)</div><div class="b2">'+esc(m.materi.toUpperCase())+'</div><div class="b3">'+esc(m.mapel.toUpperCase())+' · KELAS '+esc(m.kelas.toUpperCase())+'</div></div>'
-    +'<div class="sec-h">A. IDENTITAS</div><table class="id-tbl"><tr><td>Nama Instansi</td><td>:</td><td>'+esc(c.sek)+'</td></tr><tr><td>Nama Penyusun</td><td>:</td><td>'+esc(c.guru)+'</td></tr><tr><td>Mata Pelajaran</td><td>:</td><td>'+esc(m.mapel)+'</td></tr><tr><td>Kelas / Fase / Semester</td><td>:</td><td>'+esc(m.kelas)+' / '+esc(m.smt)+'</td></tr><tr><td>Materi Pokok</td><td>:</td><td>'+esc(m.materi)+'</td></tr><tr><td>Alokasi Waktu</td><td>:</td><td>'+esc(m.waktu)+'</td></tr></table>'
+  var kopHtml=(c.logoProv||c.logo||c.k1||c.k2)?'<div class="kop-top">'+(c.logoProv?'<img src="'+c.logoProv+'" alt="Logo Provinsi">':'')+'<div class="kop-txt">'+(c.k1?'<div class="kop-1">'+esc(c.k1)+'</div>':'')+(c.k2?'<div class="kop-1">'+esc(c.k2)+'</div>':'')+'<div class="kop-2">'+esc(c.sek)+'</div>'+(c.al?'<div class="kop-3">'+esc(c.al)+'</div>':'')+'</div>'+(c.logo?'<img src="'+c.logo+'" alt="Logo Sekolah">':'')+'</div>':'';
+  var kf=esc(m.kelas)+(m.fase?' / Fase '+esc(m.fase):'');
+  el('#doc').innerHTML=kopHtml+'<div class="rpp-ban"><div class="b1">RENCANA PEMBELAJARAN MENDALAM (RPP MENDALAM)</div><div class="b2">'+esc(m.materi.toUpperCase())+'</div><div class="b3">'+esc(m.mapel.toUpperCase())+' · KELAS '+esc(m.kelas.toUpperCase())+(m.fase?' (FASE '+esc(m.fase.toUpperCase())+')':'')+'</div></div>'
+    +'<div class="sec-h">A. IDENTITAS</div><table class="id-tbl"><tr><td>Nama Instansi</td><td>:</td><td>'+esc(c.sek)+'</td></tr><tr><td>Nama Penyusun</td><td>:</td><td>'+esc(c.guru)+'</td></tr><tr><td>Mata Pelajaran</td><td>:</td><td>'+esc(m.mapel)+'</td></tr><tr><td>Kelas / Fase / Semester</td><td>:</td><td>'+kf+' / '+esc(m.smt)+'</td></tr><tr><td>Materi Pokok</td><td>:</td><td>'+esc(m.materi)+'</td></tr><tr><td>Alokasi Waktu</td><td>:</td><td>'+esc(m.waktu)+'</td></tr></table>'
     +'<div class="sec-h">B. IDENTIFIKASI</div>'
     +'<div class="sub-h">1. Identifikasi Murid</div><ul style="margin:.2rem 0 .6rem 1.2rem;padding:0"><li><b>Pengetahuan Awal:</b> '+esc(m.identitas_murid.pengetahuan_awal)+'</li><li><b>Minat:</b> '+esc(m.identitas_murid.minat)+'</li><li><b>Latar Belakang:</b> '+esc(m.identitas_murid.latar_belakang)+'</li><li><b>Kebutuhan Belajar:</b> '+esc(m.identitas_murid.kebutuhan_belajar)+'</li></ul>'
     +'<div class="sub-h">2. Identifikasi Materi Pelajaran</div><ul style="margin:.2rem 0 .6rem 1.2rem;padding:0"><li><b>Pengetahuan Konseptual:</b> '+esc(m.identitas_materi.konseptual)+'</li><li><b>Pengetahuan Prosedural:</b> '+esc(m.identitas_materi.prosedural)+'</li><li><b>Nilai &amp; Karakter:</b> '+esc(m.identitas_materi.nilai_karakter)+'</li><li><b>Relevansi Kehidupan:</b> '+esc(m.identitas_materi.relevansi)+'</li><li><b>Tingkat Kesulitan:</b> '+esc(m.identitas_materi.kesulitan)+'</li></ul>'
