@@ -67,7 +67,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 #welcome{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 20% 20%,rgba(59,130,246,.35),transparent 45%),linear-gradient(135deg,#0F172A 0%,#1E3A8A 55%,#2563EB 100%);display:flex;align-items:center;justify-content:center;padding:18px}
 #welcome[hidden]{display:none}
 .wl-card{background:#fff;border-radius:1.5rem;padding:2.1rem 1.8rem;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.wl-av{width:4.8rem;height:4.8rem;border-radius:50%;background:linear-gradient(135deg,#1E3A8A,#3B82F6);color:#fff;font-weight:800;font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;border:3px solid #DBEAFE;box-shadow:0 8px 22px rgba(37,99,235,.25)}
+.wl-av{width:4.8rem;height:4.8rem;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#1E3A8A,#3B82F6);color:#fff;font-weight:800;font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;border:3px solid #DBEAFE;box-shadow:0 8px 22px rgba(37,99,235,.25)}.wl-av img{width:100%;height:100%;object-fit:cover;display:block}.hd-brand{display:flex;align-items:center;gap:.75rem}.hd-av{width:2.55rem;height:2.55rem;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(0,0,0,.15)}.hd-av img{width:100%;height:100%;object-fit:cover;display:block}
 .wl-tag{display:inline-block;background:#EFF6FF;color:#1D4ED8;padding:.22rem .8rem;border-radius:99px;font-size:.76rem;font-weight:700;margin-bottom:.6rem}
 .wl-dev{background:#F8FAFC;border:1px solid var(--ln);border-radius:.9rem;padding:.75rem 1rem;margin:.9rem 0 1.2rem;font-size:.85rem}
 .doc-stage{position:relative;transform-origin:top left}
@@ -104,7 +104,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 [hidden]{display:none!important}.cf-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:1rem}</style></head><body>
 <div id="welcome" class="noprint">
   <div class="wl-card">
-    <div class="wl-av">DA</div>
+    <div class="wl-av"><img id="wlFoto" hidden alt="Pengembang"><span id="wlInit">DA</span></div>
     <div class="wl-tag">Pembelajaran Mendalam · Kurikulum Merdeka</div>
     <h1 style="margin:0 0 .35rem;font-size:1.55rem;color:#0F172A">Selamat Datang!</h1>
     <p style="margin:0;color:var(--mu);font-size:.9rem">Aplikasi <b>Generator Modul Ajar Mendalam &amp; LKPD Otomatis</b> siap cetak F4/A4 dan unduh Word.</p>
@@ -113,7 +113,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
   </div>
 </div>
 <header class="top noprint">
-  <div><h1>Generator Modul Ajar Mendalam</h1><small>Otomatis berbantuan Gemini AI · Dikembangkan oleh <b>Daud Akbar, M.Pd</b></small></div>
+  <div class="hd-brand"><div class="hd-av"><img id="hdFoto" hidden alt="Pengembang"><span id="hdInit">DA</span></div><div><h1>Generator Modul Ajar Mendalam</h1><small>Otomatis berbantuan Gemini AI · Dikembangkan oleh <b>Daud Akbar, M.Pd</b></small></div></div>
   <div class="row">
     <button class="b o" onclick="askNewModule()">+ Modul Baru</button>
   </div>
@@ -309,7 +309,11 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
       </div>
       <div id="subId">
       <div class="card">
-        <h2>Logo Kop Surat (Paling Atas)</h2>
+        <h2>Foto Pengembang &amp; Logo Kop Surat</h2>
+        <div style="margin-bottom:.75rem">
+          <div style="font-size:.82rem;color:var(--mu);font-weight:600">Foto Pengembang (Layar Awal &amp; Header)</div>
+          <div class="up-box"><img id="prevDev" class="up-prev" style="border-radius:50%;object-fit:cover" hidden alt="Pengembang"><div id="phDev" class="up-prev" style="border-radius:50%">DA</div><label class="b" style="cursor:pointer;flex:1">Pilih Foto<input type="file" accept="image/*" hidden onchange="setImg('fotoDev',this.files[0])"></label><button id="delDev" class="b d" hidden onclick="delImg('fotoDev')">Hapus</button></div>
+        </div>
         <div style="margin-bottom:.75rem">
           <div style="font-size:.82rem;color:var(--mu);font-weight:600">Logo Provinsi (Kiri Kop)</div>
           <div class="up-box"><img id="prevProv" class="up-prev" hidden alt="Prov"><div id="phProv" class="up-prev">Prov</div><label class="b" style="cursor:pointer;flex:1">Pilih Logo<input type="file" accept="image/*" hidden onchange="setImg('logoProv',this.files[0])"></label><button id="delProv" class="b d" hidden onclick="delImg('logoProv')">Hapus</button></div>
@@ -408,7 +412,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 var K='modulajar.v1';
 var DIMS=['Keimanan & Ketakwaan','Kewargaan','Penalaran Kritis','Kreativitas','Kolaborasi','Kemandirian','Kesehatan','Komunikasi'];
 var DEF={
-  cfg:{k1:'PEMERINTAH PROVINSI BANTEN',k2:'DINAS PENDIDIKAN DAN KEBUDAYAAN',sek:'SMA NEGERI 6 PANDEGLANG',al:'',kota:'Pandeglang',guru:'Daud Akbar, M.Pd',nipg:'199310022025211024',kep:'H. Nursalim, S.Pd., M.A',nipk:'19720821 199903 1 003',logoProv:'',logo:'',key:''},
+  cfg:{k1:'PEMERINTAH PROVINSI BANTEN',k2:'DINAS PENDIDIKAN DAN KEBUDAYAAN',sek:'SMA NEGERI 6 PANDEGLANG',al:'',kota:'Pandeglang',guru:'Daud Akbar, M.Pd',nipg:'199310022025211024',kep:'H. Nursalim, S.Pd., M.A',nipk:'19720821 199903 1 003',fotoDev:'',logoProv:'',logo:'',key:''},
   prn:{sz:'F4',or:'portrait',mt:10,mb:12,ml:15,mr:15,font:"Calibri, 'Segoe UI', sans-serif",clr:'#EA580C',tgl:''},
   hist:[],
   cur:null
@@ -467,7 +471,10 @@ function initUI(){
   if(!db.cur){renderBlank();updLkpdBar()}else{renderDoc(db.cur);updLkpdBar()}
 }
 function updLogoPrev(){
-  var lp=db.cfg.logoProv,ls=db.cfg.logo;
+  var fd=db.cfg.fotoDev,lp=db.cfg.logoProv,ls=db.cfg.logo;
+  el('#prevDev').hidden=!fd;el('#phDev').hidden=!!fd;el('#delDev').hidden=!fd;if(fd)el('#prevDev').src=fd;
+  el('#wlFoto').hidden=!fd;el('#wlInit').hidden=!!fd;if(fd)el('#wlFoto').src=fd;
+  el('#hdFoto').hidden=!fd;el('#hdInit').hidden=!!fd;if(fd)el('#hdFoto').src=fd;
   el('#prevProv').hidden=!lp;el('#phProv').hidden=!!lp;el('#delProv').hidden=!lp;if(lp)el('#prevProv').src=lp;
   el('#prevSek').hidden=!ls;el('#phSek').hidden=!!ls;el('#delSek').hidden=!ls;if(ls)el('#prevSek').src=ls;
 }
@@ -518,8 +525,8 @@ function saveStyle(){
   db.prn.font=el('#dFont').value;db.prn.clr=el('#dClr').value;
   save();applyStyle();
 }
-function setImg(k,f){if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var mx=180,w=im.width,h=im.height;if(w>h&&w>mx){h=Math.round(h*mx/w);w=mx}else if(h>=w&&h>mx){w=Math.round(w*mx/h);h=mx}var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);db.cfg[k]=cv.toDataURL('image/png',0.85);save();updLogoPrev();if(db.cur)renderDoc(db.cur);toast('Logo disimpan')};im.src=r.result};r.readAsDataURL(f)}
-function delImg(k){db.cfg[k]='';save();updLogoPrev();if(db.cur)renderDoc(db.cur);toast('Logo dihapus')}
+function setImg(k,f){if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var mx=180,w=im.width,h=im.height;if(w>h&&w>mx){h=Math.round(h*mx/w);w=mx}else if(h>=w&&h>mx){w=Math.round(w*mx/h);h=mx}var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);db.cfg[k]=cv.toDataURL('image/png',0.85);save();updLogoPrev();if(db.cur)renderDoc(db.cur);toast(k=='fotoDev'?'Foto pengembang disimpan':'Logo disimpan')};im.src=r.result};r.readAsDataURL(f)}
+function delImg(k){db.cfg[k]='';save();updLogoPrev();if(db.cur)renderDoc(db.cur);toast(k=='fotoDev'?'Foto pengembang dihapus':'Logo dihapus')}
 function saveCfg(){
   db.cfg=Object.assign({},db.cfg,{k1:el('#sK1').value,k2:el('#sK2').value,al:el('#sAl').value,sek:el('#sSek').value,kota:el('#sKota').value,guru:el('#sGuru').value,nipg:el('#sNipG').value,kep:el('#sKep').value,nipk:el('#sNipK').value,key:el('#sKey').value.trim()});
   save();if(db.cur)renderDoc(db.cur);else renderBlank();toast('Pengaturan disimpan');
