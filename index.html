@@ -8,7 +8,7 @@
 html,body{margin:0;height:100%;font:15px/1.55 "Inter","Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
 .top{background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;padding:1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;box-shadow:0 4px 18px rgba(15,23,42,.12)}
 .top h1{margin:0;font-size:1.3rem}.top small{display:block;color:#DBEAFE;font-size:.82rem}
-.wrap{max-width:1180px;margin:0 auto;padding:1.2rem;display:grid;grid-template-columns:390px 1fr;gap:1.2rem;align-items:start}
+.wrap{max-width:1280px;margin:0 auto;padding:1.2rem;display:grid;grid-template-columns:380px minmax(0,1fr);gap:1.2rem;align-items:start}
 @media(max-width:980px){.wrap{grid-template-columns:1fr}}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:1.1rem;box-shadow:0 4px 18px -4px rgba(15,23,42,.06);margin-bottom:.9rem}
 h2{font-size:1.05rem;margin:0 0 .75rem;color:#1E3A8A}
@@ -61,15 +61,33 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 .wl-av{width:4.8rem;height:4.8rem;border-radius:50%;background:linear-gradient(135deg,#1E3A8A,#3B82F6);color:#fff;font-weight:800;font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;border:3px solid #DBEAFE;box-shadow:0 8px 22px rgba(37,99,235,.25)}
 .wl-tag{display:inline-block;background:#EFF6FF;color:#1D4ED8;padding:.22rem .8rem;border-radius:99px;font-size:.76rem;font-weight:700;margin-bottom:.6rem}
 .wl-dev{background:#F8FAFC;border:1px solid var(--ln);border-radius:.9rem;padding:.75rem 1rem;margin:.9rem 0 1.2rem;font-size:.85rem}
-.doc-stage{position:relative}
+.doc-stage{position:relative;transform-origin:top left}
 #pageGuides{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .pg-band{position:absolute;left:0;right:0;border-top:1.5px dashed #94A3B8;height:0}
 .pg-num{position:absolute;right:8px;transform:translateY(-115%);font-size:.72rem;font-weight:700;color:#475569;background:rgba(255,255,255,.9);padding:0 5px;border-radius:4px}
+#aiBtn{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;align-items:center;gap:.45rem;background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;border:0;border-radius:99px;padding:.65rem 1.05rem;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(37,99,235,.38);transition:transform .15s ease}
+#aiBtn:hover{transform:translateY(-2px)}
+#aiBtn svg{width:1.15rem;height:1.15rem;flex:none}
+#aiBox{position:fixed;right:18px;bottom:74px;z-index:46;width:min(380px,calc(100vw - 24px));height:470px;max-height:calc(100vh - 110px);background:var(--sf);border:1px solid var(--ln);border-radius:1.1rem;box-shadow:0 18px 42px rgba(15,23,42,.24);display:flex;flex-direction:column;overflow:hidden}
+#aiBox[hidden]{display:none}
+.ai-hd{background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.ai-hd b{font-size:1rem}.ai-mode{font-size:.7rem;background:rgba(255,255,255,.2);padding:.12rem .5rem;border-radius:99px;margin-left:.35rem}
+.ai-hd button{background:none;border:0;color:#fff;cursor:pointer;font-size:1rem;padding:.2rem .4rem;border-radius:6px}
+.ai-log{flex:1;overflow-y:auto;padding:.85rem;display:flex;flex-direction:column;gap:.55rem;background:#F8FAFC}
+.ai-m{max-width:86%;padding:.55rem .8rem;border-radius:.9rem;font-size:.86rem;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.ai-u{align-self:flex-end;background:var(--pr);color:#fff;border-bottom-right-radius:.25rem}
+.ai-b{align-self:flex-start;background:#fff;color:var(--tx);border:1px solid var(--ln);border-bottom-left-radius:.25rem}
+.ai-sug{display:flex;gap:.35rem;flex-wrap:wrap;padding:.45rem .75rem;border-top:1px solid var(--ln);background:#fff}
+.ai-sug button{border:1px solid var(--ln);background:#F8FAFC;color:var(--pr);border-radius:99px;padding:.22rem .6rem;font:inherit;font-size:.74rem;cursor:pointer}
+.ai-in{display:flex;gap:.4rem;padding:.6rem;border-top:1px solid var(--ln);background:#fff}
+.ai-in input{flex:1;min-height:2.4rem;padding:.4rem .7rem;font-size:.88rem;border-radius:.7rem}
+.ai-in button{min-height:2.4rem;padding:.4rem .85rem;font-size:.86rem;border-radius:.7rem}
 @media print{
-  .noprint,.top,#toast,#welcome,#pageGuides{display:none!important}
+  .noprint,.top,#toast,#welcome,#pageGuides,#aiBtn,#aiBox{display:none!important}
   body{background:#fff;font-size:10.5pt;line-height:1.4}
   .wrap{display:block;padding:0;max-width:none}
-  .doc-wrap{border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}
+  .doc-stage{zoom:1!important;width:auto!important}
+  .doc-wrap{border:0!important;box-shadow:none!important;padding:0!important;width:auto!important;min-height:0!important}
   .pb-brk{border-top:0;margin-top:0;padding-top:0}
   .rpp-ban .b1,.rpp-ban .b2,.rt th,.rt tr:nth-child(even) td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table,tr{page-break-inside:avoid}
@@ -322,6 +340,8 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
   </main>
 </div>
 <div id="toast"></div>
+<button id="aiBtn" class="noprint" onclick="toggleAI()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M5 18l.8 1.8L7.6 20.6 5.8 21.4 5 23.2l-.8-1.8-1.8-.8 1.8-.8L5 18z"/></svg><span>OptimatikAI</span></button>
+<div id="aiBox" class="noprint" hidden><div class="ai-hd"><div><b>OptimatikAI</b><span id="aiMode" class="ai-mode">Siap</span></div><div><button title="Bersihkan chat" onclick="clearAI()">↺</button><button title="Tutup" onclick="toggleAI()">✕</button></div></div><div id="aiLog" class="ai-log"></div><div class="ai-sug"><button onclick="askAI('Buatkan pertanyaan pemantik yang menarik untuk materi ini')">Pertanyaan pemantik</button><button onclick="askAI('Buatkan 2 soal HOTS tambahan beserta kunci jawabannya')">Tambah soal HOTS</button><button onclick="askAI('Berikan ide ice breaking 5 menit sebelum kegiatan inti')">Ide ice breaking</button></div><form class="ai-in" onsubmit="sendAI(event)"><input id="aiInp" placeholder="Tanya apa saja ke OptimatikAI..."><button class="b" type="submit">Kirim</button></form></div>
 
 <script>
 var K='modulajar.v1';
@@ -410,13 +430,18 @@ function drawGuides(){
   g.innerHTML=html;
 }
 function applyStyle(){
-  var d=el('#doc'),p=db.prn;
+  var d=el('#doc'),st=el('#docStage'),mn=d&&d.parentElement?d.parentElement.parentElement:null,p=db.prn,dm=paperDims();
   d.style.fontFamily=p.font;
   d.style.setProperty('--doc-ac',p.clr);
+  d.style.width=dm.w+'mm';
   d.style.padding=p.mt+'mm '+p.mr+'mm '+p.mb+'mm '+p.ml+'mm';
+  if(st&&mn){
+    var avail=mn.clientWidth-4,pwPx=dm.w*3.7795,z=avail>100&&avail<pwPx?(avail/pwPx):1;
+    st.style.zoom=z;
+  }
   setTimeout(drawGuides,60);
 }
-addEventListener('resize',drawGuides);
+addEventListener('resize',applyStyle);
 function saveStyle(){
   db.prn.font=el('#dFont').value;db.prn.clr=el('#dClr').value;
   save();applyStyle();
@@ -793,5 +818,29 @@ function renderHist(){
 function openHist(i){db.cur=db.hist[i].data;save();renderDoc(db.cur);setTab('form');toast('Modul dibuka')}
 function delHist(i){db.hist.splice(i,1);save();renderHist();toast('Modul dihapus')}
 
+var aiMsgs=[{r:'b',t:'Halo! Saya OptimatikAI. Silakan tanya apa saja seputar modul ajar, ide kegiatan belajar, soal HOTS, atau topik mata pelajaran Anda.'}];
+function updAIMode(){var m=el('#aiMode');if(m)m.textContent=db.cfg.key?'Gemini AI':'Butuh API Key'}
+function renderAI(){var l=el('#aiLog');if(!l)return;l.innerHTML=aiMsgs.map(function(m){return'<div class="ai-m '+(m.r=='u'?'ai-u':'ai-b')+'">'+esc(m.t)+'</div>'}).join('');l.scrollTop=l.scrollHeight;updAIMode()}
+function toggleAI(){var b=el('#aiBox');b.hidden=!b.hidden;if(!b.hidden){renderAI();setTimeout(function(){var i=el('#aiInp');if(i)i.focus()},50)}}
+function clearAI(){aiMsgs=[{r:'b',t:'Obrolan baru dimulai. Ada yang bisa OptimatikAI bantu?'}];renderAI()}
+function askAI(q){el('#aiInp').value=q;sendAI()}
+function sendAI(ev){
+  if(ev)ev.preventDefault();
+  var inp=el('#aiInp'),q=inp.value.trim();if(!q)return;
+  inp.value='';aiMsgs.push({r:'u',t:q});
+  if(!db.cfg.key){aiMsgs.push({r:'b',t:'Untuk mengobrol bebas dengan OptimatikAI, isi dulu Gemini API Key di tab Identitas & API.'});renderAI();return}
+  aiMsgs.push({r:'b',t:'Mengetik…'});renderAI();
+  var m=db.cur||{},ctx='Kamu adalah OptimatikAI, asisten cerdas untuk guru Indonesia (Bahasa Indonesia, ramah, jelas, praktis). Konteks modul yang sedang dibuka: Mapel='+(m.mapel||'-')+', Kelas='+(m.kelas||'-')+', Fase='+(m.fase||'-')+', Materi='+(m.materi||'-')+', Model='+(m.model||'-')+'.';
+  var hist=aiMsgs.slice(-11,-1).map(function(x){return(x.r=='u'?'Guru: ':'OptimatikAI: ')+x.t}).join('\n');
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(db.cfg.key),{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:ctx+'\n\nRiwayat chat:\n'+hist+'\n\nJawab pertanyaan guru berikut secara ringkas dan membantu.'}]}]})
+  }).then(function(r){return r.json()}).then(function(d){
+    var txt=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text;
+    aiMsgs[aiMsgs.length-1]={r:'b',t:txt||('Gagal menjawab: '+((d&&d.error&&d.error.message)||'coba lagi'))};renderAI();
+  }).catch(function(err){
+    aiMsgs[aiMsgs.length-1]={r:'b',t:'Gagal menghubungi Gemini API: '+(err.message||'periksa koneksi internet')};renderAI();
+  });
+}
 initUI();
 </script></body></html>
