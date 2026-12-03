@@ -107,6 +107,8 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 <header class="top noprint">
   <div><h1>Generator Modul Ajar Mendalam</h1><small>Otomatis berbantuan Gemini AI · Dikembangkan oleh <b>Daud Akbar, M.Pd</b></small></div>
   <div class="row">
+    <button class="b g" onclick="newModule()">+ Modul Baru</button>
+    <button class="b" style="background:#0284C7" onclick="saveCurrentMod()">Simpan Modul</button>
     <button class="b g" id="btnEdit" onclick="toggleEdit()">Edit Teks</button>
     <button class="b" style="background:#059669" onclick="dlWord()">Unduh Word (.doc)</button>
     <button class="b o" onclick="doPrint()">Simpan PDF / Cetak</button>
@@ -126,13 +128,13 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         <h2>1. Materi &amp; Tujuan Pembelajaran</h2>
         <div class="fg">
           <label class="f">Mata Pelajaran
-            <input id="fMapel" value="Matematika Umum" placeholder="Mis. Matematika, Kimia, Biologi, Ekonomi">
+            <input id="fMapel" value="" placeholder="Mis. Matematika, Kimia, Biologi, Ekonomi">
           </label>
           <label class="f">Kelas
-            <input id="fKelas" value="XII">
+            <input id="fKelas" value="" placeholder="Mis. X / XI / XII">
           </label>
           <label class="f">Fase
-            <input id="fFase" value="F">
+            <input id="fFase" value="" placeholder="Mis. E / F">
           </label>
           <label class="f">Semester
             <select id="fSmt">
@@ -140,8 +142,11 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
               <option value="2 (Genap)">2 (Genap)</option>
             </select>
           </label>
-          <label class="f">Alokasi Waktu
-            <input id="fWaktu" value="2 JP (2 x 45 menit)">
+          <label class="f">Jumlah JP
+            <input id="fJP" type="number" min="1" max="20" value="" placeholder="Mis. 2">
+          </label>
+          <label class="f">1 JP (menit)
+            <input id="fMnt" type="number" min="10" max="120" value="" placeholder="Mis. 45">
           </label>
         </div>
         <br>
@@ -158,10 +163,16 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         <h2>2. Model &amp; Metode Pembelajaran</h2>
         <label class="f">Model / Metode Pembelajaran
           <select id="fModel">
-            <option value="Guided Discovery Learning">Guided Discovery Learning (Penemuan Terbimbing)</option>
-            <option value="Problem Based Learning (PBL)">Problem Based Learning (PBL)</option>
-            <option value="Project Based Learning (PjBL)">Project Based Learning (PjBL)</option>
+            <option value="Problem Based Learning (PBL)">Problem-Based Learning (PBL)</option>
+            <option value="Project Based Learning (PjBL)">Project-Based Learning (PjBL)</option>
             <option value="Inquiry Learning">Inquiry Learning (Inkuiri)</option>
+            <option value="Discovery Learning">Discovery Learning (Penemuan)</option>
+            <option value="Guided Discovery Learning">Guided Discovery Learning (Penemuan Terbimbing)</option>
+            <option value="Contextual Teaching and Learning (CTL)">Contextual Teaching &amp; Learning (CTL)</option>
+            <option value="Gallery Walk (Pameran dan Presentasi Karya)">Gallery Walk (Presentasi &amp; Pameran Karya)</option>
+            <option value="Think-Pair-Share (TPS)">Think-Pair-Share (TPS · Diskusi &amp; Presentasi)</option>
+            <option value="Two Stay Two Stray (TSTS)">Two Stay Two Stray (TSTS · Presentasi Antar Kelompok)</option>
+            <option value="Jigsaw">Jigsaw (Tim Ahli &amp; Presentasi)</option>
             <option value="Direct Instruction &amp; Latihan Mandiri">Pembelajaran Langsung &amp; Latihan Mandiri</option>
           </select>
         </label>
@@ -196,9 +207,9 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 
         <div style="font-size:.82rem;font-weight:700;color:#1E3A8A;margin-bottom:.35rem">B. Asesmen Proses (Observasi)</div>
         <div class="chk-grid" style="grid-template-columns:1fr;margin-bottom:.7rem">
-          <label class="chk"><input type="checkbox" id="fObsDim" checked>Observasi Sikap / Dimensi Profil Lulusan (Individu)</label>
-          <label class="chk"><input type="checkbox" id="fKelompok" checked>Penilaian Kelompok / LKPD</label>
-          <label class="chk"><input type="checkbox" id="fAntar" checked>Penilaian Antar Teman</label>
+          <label class="chk"><input type="checkbox" id="fObsDim">Observasi Sikap / Dimensi Profil Lulusan (Individu)</label>
+          <label class="chk"><input type="checkbox" id="fKelompok">Penilaian Kelompok / LKPD</label>
+          <label class="chk"><input type="checkbox" id="fAntar">Penilaian Antar Teman</label>
           <label class="chk"><input type="checkbox" id="fPres">Penilaian Presentasi / Unjuk Kerja</label>
         </div>
 
@@ -327,16 +338,22 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
   </aside>
 
   <main>
-    <div id="lkpdBar" class="card noprint" style="display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;margin-bottom:.8rem;padding:.75rem 1rem">
-      <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
-        <span id="lkpdMsg" style="font-size:.86rem;font-weight:600;color:#1E3A8A">Perlu sekalian buat LKPD sesuai langkah modul ini?</span>
-      </div>
-      <div class="row">
-        <div id="docTabs" class="pills" style="margin:0" hidden>
-          <button id="vMod" class="on" onclick="setView('mod')">Modul Ajar</button>
-          <button id="vLkpd" onclick="setView('lkpd')">LKPD</button>
+    <div id="lkpdBar" class="card noprint" style="margin-bottom:.8rem;padding:.75rem 1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span id="lkpdMsg" style="font-size:.86rem;font-weight:600;color:#1E3A8A">Perlu sekalian buat LKPD sesuai langkah modul ini?</span>
         </div>
-        <button id="btnLkpd" class="b o" style="padding:.45rem .85rem;font-size:.84rem" onclick="makeLKPD()">Buat LKPD dari Modul Ini</button>
+        <div class="row">
+          <div id="docTabs" class="pills" style="margin:0" hidden>
+            <button id="vMod" class="on" onclick="setView('mod')">Modul Ajar</button>
+            <button id="vLkpd" onclick="setView('lkpd')">LKPD</button>
+          </div>
+          <button id="btnLkpd" class="b o" style="padding:.45rem .85rem;font-size:.84rem" onclick="makeLKPD()">Buat LKPD dari Modul Ini</button>
+        </div>
+      </div>
+      <div id="lkpdFixRow" class="row" style="margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--ln)" hidden>
+        <input id="lkpdFixInp" placeholder="Tulis arahan perbaikan LKPD (mis. Tambah 2 soal latihan di Kegiatan 2, sederhanakan petunjuk)..." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')fixLKPD()">
+        <button id="btnFixLkpd" class="b" style="white-space:nowrap" onclick="fixLKPD()">Perbaiki LKPD</button>
       </div>
     </div>
     <div id="docStage" class="doc-stage">
@@ -387,8 +404,7 @@ function toggleOpsiPG(){
 
 function initUI(){
   el('#dimBox').innerHTML=DIMS.map(function(d,i){
-    var chk=(d=='Penalaran Kritis'||d=='Kolaborasi')?'checked':'';
-    return'<label class="chk"><input type="checkbox" name="dim" value="'+esc(d)+'" '+chk+'>'+esc(d)+'</label>';
+    return'<label class="chk"><input type="checkbox" name="dim" value="'+esc(d)+'">'+esc(d)+'</label>';
   }).join('');
   el('#sK1').value=db.cfg.k1;el('#sK2').value=db.cfg.k2;el('#sAl').value=db.cfg.al;
   el('#sSek').value=db.cfg.sek;el('#sKota').value=db.cfg.kota;
@@ -402,7 +418,7 @@ function initUI(){
   if(!db.prn.tgl)db.prn.tgl=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
   el('#pTgl').value=db.prn.tgl;
   updLogoPrev();applyStyle();
-  if(!db.cur)loadSample(true);else{renderDoc(db.cur);updLkpdBar()}
+  if(!db.cur){renderBlank();updLkpdBar()}else{renderDoc(db.cur);updLkpdBar()}
 }
 function updLogoPrev(){
   var lp=db.cfg.logoProv,ls=db.cfg.logo;
@@ -460,7 +476,51 @@ function setImg(k,f){if(!f)return;var r=new FileReader();r.onload=function(){var
 function delImg(k){db.cfg[k]='';save();updLogoPrev();if(db.cur)renderDoc(db.cur);toast('Logo dihapus')}
 function saveCfg(){
   db.cfg=Object.assign({},db.cfg,{k1:el('#sK1').value,k2:el('#sK2').value,al:el('#sAl').value,sek:el('#sSek').value,kota:el('#sKota').value,guru:el('#sGuru').value,nipg:el('#sNipG').value,kep:el('#sKep').value,nipk:el('#sNipK').value,key:el('#sKey').value.trim()});
-  save();if(db.cur)renderDoc(db.cur);toast('Pengaturan disimpan');
+  save();if(db.cur)renderDoc(db.cur);else renderBlank();toast('Pengaturan disimpan');
+}
+function renderBlank(){
+  var c=db.cfg;
+  var kopHtml=(c.logoProv||c.logo||c.k1||c.k2)?'<div class="kop-top">'+(c.logoProv?'<img src="'+c.logoProv+'\" alt="Logo Provinsi">':'')+'<div class="kop-txt">'+(c.k1?'<div class="kop-1">'+esc(c.k1)+'</div>':'')+(c.k2?'<div class="kop-1">'+esc(c.k2)+'</div>':'')+'<div class="kop-2">'+esc(c.sek)+'</div>'+(c.al?'<div class="kop-3">'+esc(c.al)+'</div>':'')+'</div>'+(c.logo?'<img src="'+c.logo+'" alt="Logo Sekolah">':'')+'</div>':'';
+  var dots='............................................................';
+  el('#doc').innerHTML=kopHtml+'<div class="rpp-ban"><div class="b1">RENCANA PEMBELAJARAN MENDALAM (RPP MENDALAM)</div><div class="b2">'+dots+'</div><div class="b3">'+dots+'</div></div>'
+    +'<div class="sec-h">A. IDENTITAS</div><table class="id-tbl"><tr><td>Nama Instansi</td><td>:</td><td>'+dots+'</td></tr><tr><td>Nama Penyusun</td><td>:</td><td>'+dots+'</td></tr><tr><td>Mata Pelajaran</td><td>:</td><td>'+dots+'</td></tr><tr><td>Kelas / Fase / Semester</td><td>:</td><td>'+dots+'</td></tr><tr><td>Materi Pokok</td><td>:</td><td>'+dots+'</td></tr><tr><td>Alokasi Waktu</td><td>:</td><td>'+dots+'</td></tr></table>'
+    +'<div class="sec-h">B. IDENTIFIKASI</div><div class="sub-h">1. Identifikasi Murid</div><ul style="margin:.2rem 0 .6rem 1.2rem;padding:0"><li><b>Pengetahuan Awal:</b> ...</li><li><b>Minat:</b> ...</li><li><b>Latar Belakang:</b> ...</li><li><b>Kebutuhan Belajar:</b> ...</li></ul>'
+    +'<div class="sub-h">2. Identifikasi Materi Pelajaran</div><ul style="margin:.2rem 0 .6rem 1.2rem;padding:0"><li><b>Pengetahuan Konseptual:</b> ...</li><li><b>Pengetahuan Prosedural:</b> ...</li><li><b>Nilai &amp; Karakter:</b> ...</li><li><b>Relevansi Kehidupan:</b> ...</li><li><b>Tingkat Kesulitan:</b> ...</li><li><b>Struktur Materi:</b> ...</li></ul>'
+    +'<div class="sub-h">3. Dimensi Profil Lulusan</div><table class="rt"><tr><th style="width:28%">Dimensi Profil Lulusan</th><th>Keterkaitan dengan Pembelajaran</th></tr><tr><td>...</td><td>...</td></tr></table>'
+    +'<div class="sec-h">C. DESAIN PEMBELAJARAN</div><div class="sub-h">1. Capaian Pembelajaran (CP)</div><p style="margin:.2rem 0 .4rem">...</p><div class="sub-h">2. Lintas Disiplin Ilmu</div><p style="margin:.2rem 0 .4rem">...</p><div class="sub-h">3. Tujuan Pembelajaran (TP)</div><p style="margin:.2rem 0 .4rem">...</p><div class="sub-h">4. Praktik Pedagogis (Model, Strategi, Metode)</div><p style="margin:.2rem 0 .4rem">...</p><div class="sub-h">5. Kemitraan Pembelajaran</div><p style="margin:.2rem 0 .4rem">...</p><div class="sub-h">6. Lingkungan Pembelajaran</div><p style="margin:.2rem 0 .4rem">...</p><div class="sub-h">7. Pemanfaatan Digital</div><p style="margin:.2rem 0 .4rem">...</p>'
+    +'<div class="sec-h">D. PENGALAMAN BELAJAR</div><div class="sub-h">1. Kegiatan Awal (Berkesadaran dan Bermakna)</div><p style="margin:.2rem 0 .4rem">...</p><div class="sub-h">2. Kegiatan Inti (a. Memahami · b. Mengaplikasi · c. Merefleksi)</div><p style="margin:.2rem 0 .4rem">...</p><div class="sub-h">3. Kegiatan Penutup (Berkesadaran)</div><p style="margin:.2rem 0 .4rem">...</p>'
+    +'<div class="sec-h">E. ASESMEN PEMBELAJARAN</div><table class="rt"><tr><th style="width:22%">Jenis Asesmen</th><th style="width:26%">Bentuk</th><th>Deskripsi</th></tr><tr><td><b>Asesmen Awal</b></td><td>...</td><td>...</td></tr><tr><td><b>Asesmen Proses</b></td><td>...</td><td>...</td></tr><tr><td><b>Asesmen Akhir</b></td><td>...</td><td>...</td></tr></table>'
+    +'<div class="ttd"><div>Mengesahkan,<br>Kepala Sekolah<div class="ttd-sp"></div><b>................................</b><br>NIP. ................................</div><div>................................<br>Guru Mata Pelajaran<div class="ttd-sp"></div><b>................................</b><br>NIP. ................................</div></div>';
+  setTimeout(drawGuides,60);
+}
+function newModule(){
+  db.cur=null;db.lkpd=null;viewMode='mod';
+  el('#fMapel').value='';el('#fKelas').value='';el('#fFase').value='';
+  el('#fSmt').value='1 (Ganjil)';el('#fJP').value='';el('#fMnt').value='';
+  el('#fMateri').value='';el('#fTP').value='';el('#fDesc').value='';
+  el('#fModel').selectedIndex=0;
+  el('#fJenisDiag').value='Pilihan Ganda';el('#fNDiag').value=3;
+  el('#fObsDim').checked=false;el('#fKelompok').checked=false;el('#fAntar').checked=false;el('#fPres').checked=false;
+  el('#fJenisForm').value='Pilihan Ganda';el('#fNForm').value=5;el('#fOpsiPG').value=5;
+  el('#fJenisRem').value='Pilihan Ganda';el('#fNRem').value=5;el('#fNPeng').value=5;
+  document.querySelectorAll('input[name="dim"]').forEach(function(c){c.checked=false});
+  toggleOpsiPG();
+  if(el('#doc').getAttribute('contenteditable')=='true')toggleEdit();
+  save();renderBlank();updLkpdBar();setTab('form');
+  toast('Lembar modul baru siap diisi');
+}
+function saveCurrentMod(){
+  if(!db.cur){toast('Belum ada modul untuk disimpan. Klik Generate dulu.');return}
+  if(el('#doc').getAttribute('contenteditable')=='true'){
+    if(viewMode=='lkpd'&&db.lkpd)db.lkpd.customHtml=el('#doc').innerHTML;
+    else db.cur.customHtml=el('#doc').innerHTML;
+  }
+  var m=db.cur,hid=m._hid||Date.now();m._hid=hid;
+  var idx=db.hist.findIndex(function(x){return x.id==hid});
+  var item={id:hid,judul:(m.materi||'Modul')+' ('+(m.mapel||'-')+' · '+(m.kelas||'-')+(m.fase?' Fase '+m.fase:'')+')',tgl:new Date().toLocaleDateString('id-ID'),data:m,lkpd:db.lkpd||null};
+  if(idx>=0)db.hist[idx]=item;else db.hist.unshift(item);
+  if(db.hist.length>20)db.hist=db.hist.slice(0,20);
+  save();toast('Modul tersimpan di tab Tersimpan!');
 }
 function savePrn(){
   db.prn=Object.assign({},db.prn,{sz:el('#pSz').value,or:el('#pOr').value,mt:+el('#pMt').value||0,mb:+el('#pMb').value||0,ml:+el('#pMl').value||0,mr:+el('#pMr').value||0,tgl:el('#pTgl').value.trim()});
@@ -500,7 +560,8 @@ function dlWord(){
 }
 function genOffline(){
   var mat=el('#fMateri').value.trim()||'Materi Pembelajaran';
-  var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
+  var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
+  var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
   var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
@@ -511,6 +572,17 @@ function genOffline(){
   var mkSoal=function(n,pfx,jns){var a=[];for(var i=1;i<=n;i++){if(jns=='Esai / Uraian'||jns=='Esai Singkat')a.push({tanya:pfx+' '+i+' tentang '+mat+'.',opsi:[],kunci:'Sesuaikan kunci jawaban '+i});else if(jns=='Non-Kognitif')a.push({tanya:'Pertanyaan kesiapan/minat '+i+' sebelum mempelajari '+mat+'.',opsi:['Sangat Siap / Tertarik','Cukup Siap','Perlu Bimbingan'],kunci:'-'});else if(jns=='Benar - Salah')a.push({tanya:pfx+' (Benar/Salah) '+i+': Pernyataan tentang '+mat+'.',opsi:['Benar','Salah'],kunci:'Benar'});else{var ops=abj.map(function(L){return L+'. Pilihan '+L});a.push({tanya:pfx+' ('+jns+') '+i+' tentang '+mat+'.',opsi:ops,kunci:jns=='PG Kompleks'?'A, C':'A'})}}return a};
   var diagSoal=jd=='Tanya Jawab Lisan'?[]:mkSoal(nd,'Soal diagnostik prasyarat',jd);
   var mkUraian=function(n){var a=[];for(var i=1;i<=n;i++)a.push({tanya:'Soal analisis '+i+' penerapan '+mat+' dalam konteks nyata.',kunci:'Kunci jawaban soal '+i+' (sesuaikan).'});return a};
+  var syn={
+    'Problem Based Learning (PBL)':['Orientasi murid pada masalah nyata dan mengorganisasi kelompok belajar.','Membimbing penyelidikan mandiri/kelompok untuk mengumpulkan data terkait '+mat+', lalu mengembangkan dan menyajikan hasil karya.','Menganalisis dan mengevaluasi proses pemecahan masalah bersama.'],
+    'Project Based Learning (PjBL)':['Menentukan pertanyaan mendasar dan mendesain perencanaan proyek '+mat+'.','Menyusun jadwal, memonitor keaktifan & progres pembuatan produk, serta menguji dan mempresentasikan hasil proyek.','Mengevaluasi pengalaman belajar dan refleksi produk proyek.'],
+    'Inquiry Learning':['Orientasi masalah, merumuskan masalah, dan mengajukan hipotesis tentang '+mat+'.','Mengumpulkan data, menguji hipotesis melalui eksplorasi/percobaan, dan menyusun temuan.','Merumuskan kesimpulan berbasis bukti dan merefleksikan proses inkuiri.'],
+    'Discovery Learning':['Pemberian rangsangan (stimulation) dan identifikasi masalah (problem statement).','Pengumpulan data, pengolahan data, dan pembuktian (verification) konsep '+mat+'.','Menarik kesimpulan umum (generalization) dan refleksi makna belajar.'],
+    'Contextual Teaching and Learning (CTL)':['Konstruktivisme & pemodelan: mengaitkan '+mat+' dengan konteks nyata dan pertanyaan pemantik.','Inkuiri dalam masyarakat belajar (learning community): eksplorasi, diskusi, dan penerapan konsep nyata.','Refleksi bermakna dan penilaian autentik hasil belajar.'],
+    'Gallery Walk (Pameran dan Presentasi Karya)':['Eksplorasi konsep '+mat+' dan penentuan tugas karya/poster per kelompok.','Menyusun karya di tiap pos, lalu dua anggota menjaga pos untuk mempresentasikan dan anggota lain berkunjung memberi umpan balik.','Refleksi hasil kunjungan karya, penguatan konsep, dan kesimpulan bersama.'],
+    'Think-Pair-Share (TPS)':['Think: murid mengamati stimulus '+mat+' dan berpikir secara mandiri terlebih dahulu.','Pair & Share: berdiskusi berpasangan lalu mempresentasikan hasil pemikiran di depan kelas untuk ditanggapi.','Merefleksikan kesamaan/perbedaan gagasan dan menyimpulkan konsep inti.'],
+    'Two Stay Two Stray (TSTS)':['Memahami konsep awal '+mat+' dan berdiskusi menyusun ringkasan di kelompok asal.','Two Stay Two Stray: dua anggota bertamu ke kelompok lain untuk menggali informasi, dua anggota tinggal mempresentasikan hasil kelompoknya.','Kembali ke kelompok asal, menyelaraskan temuan, dan merefleksikan pembelajaran.'],
+    'Jigsaw':['Pembagian sub-materi '+mat+' ke kelompok asal dan mengidentifikasi fokus belajar.','Diskusi di kelompok ahli lalu kembali ke kelompok asal untuk saling mempresentasikan dan mengajarkan bagiannya.','Presentasi kelas, penguatan konsep oleh guru, dan refleksi bersama.']
+  }[model]||['Murid mengamati stimulus/masalah awal terkait '+mat+' dan menggali dugaan awal.','Murid mengerjakan aktivitas/LKPD dan menyajikan hasil temuan '+mat+'.','Murid menyusun kesimpulan dan merefleksikan proses belajarnya.'];
   var m={
     mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,waktu:waktu,model:model,obsDim:obsDim,kelompok:kel,antar:antar,pres:pres,
     identitas_murid:{pengetahuan_awal:'Murid telah mengenal konsep prasyarat sebelum mempelajari '+mat+'.',minat:'Murid tertarik pada pembelajaran interaktif, visual, dan pemecahan masalah nyata.',latar_belakang:'Kesiapan belajar murid beragam sehingga memerlukan pendampingan bertahap.',kebutuhan_belajar:'Murid memerlukan pengalaman mengamati, mencoba, berdiskusi, dan menyimpulkan melalui '+model+'.'},
@@ -523,7 +595,7 @@ function genOffline(){
     kemitraan:'Guru sebagai fasilitator; murid berkolaborasi aktif dalam proses penemuan konsep.',
     lingkungan:{fisik:'Pengaturan tempat duduk mendukung diskusi dan interaksi.',virtual:'Pemanfaatan media digital/presentasi dan kuis formatif.',budaya:'Budaya rasa ingin tahu, saling menghargai, dan berpikir kritis.'},
     digital:['Media presentasi / simulasi konsep '+mat+'.','LKPD / lembar aktivitas terstruktur.','Tes formatif di akhir pembelajaran.'],
-    pengalaman:{awal:['Pendidik membuka pelajaran dengan salam, doa, dan mengecek kesiapan murid.','Menyanyikan Lagu Indonesia Raya, menanyakan kabar, dan merefleksikan kesepakatan kelas.','Memberikan apersepsi kontekstual terkait '+mat+' dan menyampaikan tujuan pembelajaran.'],memahami:['Murid mengamati stimulus/masalah awal terkait '+mat+'.','Pendidik memberi pertanyaan pemantik untuk menggali dugaan awal murid.'],mengaplikasi:[desc?'Skenario pembelajaran: '+desc:'Murid mengerjakan aktivitas/LKPD dan menganalisis permasalahan '+mat+'.','Pendidik memberikan scaffolding dan memfasilitasi presentasi/verifikasi hasil.'],merefleksi:['Murid menyusun kesimpulan konsep '+mat+' dan merefleksikan proses belajarnya.','Pendidik memberi penguatan dan meluruskan miskonsepsi.'],penutup:['Menyimpulkan materi '+mat+' bersama-sama dan mengerjakan tes formatif.','Memberikan umpan balik, tindak lanjut, serta menutup dengan doa dan salam.']},
+    pengalaman:{awal:['Pendidik membuka pelajaran dengan salam, doa, dan mengecek kesiapan murid (Berkesadaran).','Menyanyikan Lagu Indonesia Raya, menanyakan kabar, dan merefleksikan kesepakatan kelas.','Memberikan apersepsi kontekstual terkait '+mat+' dan menyampaikan tujuan pembelajaran (Bermakna).'],memahami:[syn[0],'Pendidik memberi pertanyaan pemantik untuk menggali pemahaman awal murid.'],mengaplikasi:[desc?'Skenario pembelajaran: '+desc:syn[1],'Pendidik memberikan scaffolding dan memfasilitasi aktivitas belajar yang menggembirakan.'],merefleksi:[syn[2],'Pendidik memberi penguatan konsep dan meluruskan miskonsepsi.'],penutup:['Menyimpulkan materi '+mat+' bersama-sama dan mengerjakan tes formatif.','Memberikan umpan balik, tindak lanjut, serta menutup dengan doa dan salam.']},
     asesmen:{awal:{bentuk:jd=='Tanya Jawab Lisan'?'Tanya jawab lisan & apersepsi':'Tes diagnostik awal ('+jd+', '+nd+' soal)',deskripsi:'Mengukur kesiapan dan pengetahuan prasyarat murid sebelum mempelajari '+mat+'.',kegiatan:['Mengidentifikasi pengetahuan prasyarat','Memetakan kesiapan belajar murid'],soal:diagSoal},proses:{bentuk:'Observasi aktivitas & hasil kerja',deskripsi:'Menilai keaktifan, ketepatan analisis, dan kerja sama selama kegiatan inti.',kegiatan:['Mengikuti eksplorasi','Mengerjakan latihan/LKPD','Menyampaikan pendapat']},akhir:{bentuk:'Tes tertulis individu ('+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' '+nop+' pilihan':'')+', '+nf+' soal)',deskripsi:'Mengukur ketercapaian tujuan pembelajaran '+mat+'.',soal:mkSoal(nf,'Soal formatif',jf)}},
     remedial:{kegiatan:'Pembelajaran ulang bertahap melalui bimbingan dan latihan soal terstruktur ('+jr+').',soal:mkSoal(nr,'Soal remedial',jr)},
     pengayaan:{kegiatan:'Pemecahan masalah kontekstual tingkat lanjut terkait '+mat+'.',soal:mkUraian(np)}
@@ -614,7 +686,8 @@ function genAI(){
   var mat=el('#fMateri').value.trim();
   if(!mat){toast('Isi Materi Pokok terlebih dahulu');return}
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API');setTab('set');return}
-  var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value,waktu=el('#fWaktu').value;
+  var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
+  var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
   var tp=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,nop=+el('#fOpsiPG').value||5;
@@ -624,7 +697,7 @@ function genAI(){
 
   var btn=el('#btnGen');btn.disabled=true;btn.textContent='Menyusun modul…';
   var prompt='Buat Rencana Pembelajaran Mendalam (RPP Mendalam Kurikulum Merdeka) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) dengan spesifikasi:\n'
-    +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+'\n'+(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
+    +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+' (susun tahapan Memahami, Mengaplikasi, Merefleksi dengan prinsip Berkesadaran, Bermakna, dan Menggembirakan sesuai sintaks teori resmi model '+model+')\n'+(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
     +(tp?'- Tujuan Pembelajaran yang diminta guru: '+tp+'\n':'- Rumuskan 3-4 Tujuan Pembelajaran yang terukur.\n')
     +'- Dimensi Profil Lulusan: '+dims.join(', ')+'\n'
     +'- Asesmen Awal (Tes Diagnostik): '+(jd=='Tanya Jawab Lisan'?'Tanya jawab lisan tanpa soal tertulis (array soal [])':nd+' soal diagnostik prasyarat jenis '+jd+(jd.indexOf('Pilihan')>=0?' dengan '+nop+' pilihan ('+huruf+')':''))+'\n'
@@ -776,12 +849,43 @@ function renderDoc(m){
 }
 
 function updLkpdBar(){
-  var hasL=!!db.lkpd;
+  var bar=el('#lkpdBar'),hasM=!!db.cur,hasL=!!db.lkpd;
+  if(bar)bar.hidden=!hasM;
   el('#docTabs').hidden=!hasL;
+  el('#lkpdFixRow').hidden=!hasL;
   el('#vMod').className=(viewMode=='mod'?'on':'');
   el('#vLkpd').className=(viewMode=='lkpd'?'on':'');
   el('#lkpdMsg').textContent=hasL?'Tampilan aktif: '+(viewMode=='lkpd'?'LKPD Siswa':'Modul Ajar'):'Modul siap! Perlu sekalian buat LKPD sesuai langkah & metode modul ini?';
   el('#btnLkpd').textContent=hasL?'Buat Ulang LKPD':'Buat LKPD dari Modul Ini';
+}
+function fixLKPD(){
+  var L=db.lkpd;if(!L){toast('Buat LKPD terlebih dahulu');return}
+  var req=el('#lkpdFixInp').value.trim();if(!req){toast('Tulis arahan perbaikan LKPD dulu');return}
+  if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API untuk perbaikan AI');setTab('set');return}
+  var btn=el('#btnFixLkpd');btn.disabled=true;btn.textContent='Memperbaiki…';
+  var cleanL=Object.assign({},L);delete cleanL.customHtml;
+  var prompt='Perbaiki LKPD berikut dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) sesuai arahan guru.\n'
+    +'Arahan perbaikan dari guru: '+req+'\n\n'
+    +'Data LKPD saat ini:\n'+JSON.stringify(cleanL)+'\n\n'
+    +'Pertahankan struktur JSON persis seperti: {"judul":"...","petunjuk":["..."],"kegiatan":[{"judul":"...","subjudul":"...","instruksi":"...","tabel":{"kolom":["..."],"baris":[["..."]]},"pertanyaan":["..."],"kesimpulan":"..."}],"kesimpulan_akhir":{"kolom":["..."],"baris":[["..."]]}}.\n'
+    +'PENTING: Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √) dan JANGAN gunakan sintaks LaTeX $...$.';
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(db.cfg.key),{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})
+  }).then(function(r){return r.json()}).then(function(d){
+    btn.disabled=false;btn.textContent='Perbaiki LKPD';
+    var raw=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text;
+    if(!raw)throw new Error((d&&d.error&&d.error.message)||'Respons kosong');
+    raw=raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
+    var NL=JSON.parse(raw);
+    NL.mapel=L.mapel;NL.kelas=L.kelas;NL.materi=L.materi;NL.tp=NL.tp||L.tp;NL.kelompok=L.kelompok;
+    db.lkpd=NL;
+    if(db.cur&&db.cur._hid){var hi=db.hist.find(function(x){return x.id==db.cur._hid});if(hi)hi.lkpd=NL}
+    viewMode='lkpd';save();renderLKPD(NL);updLkpdBar();el('#lkpdFixInp').value='';toast('LKPD berhasil diperbaiki!');
+  }).catch(function(err){
+    btn.disabled=false;btn.textContent='Perbaiki LKPD';
+    toast('Gagal memperbaiki LKPD: '+(err.message||'coba lagi'));
+  });
 }
 function setView(m){
   viewMode=m;updLkpdBar();
