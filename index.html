@@ -346,29 +346,32 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
   </aside>
 
   <main>
-    <div id="lkpdBar" class="card noprint" style="margin-bottom:.8rem;padding:.75rem 1rem">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap">
-        <div class="row" style="gap:.45rem">
+    <div id="lkpdBar" class="card noprint" style="margin-bottom:.8rem;padding:.65rem .9rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
+        <div class="row" style="gap:.4rem">
           <div id="docTabs" class="pills" style="margin:0" hidden>
             <button id="vMod" class="on" onclick="setView('mod')">Modul Ajar</button>
             <button id="vLkpd" onclick="setView('lkpd')">LKPD</button>
           </div>
-          <button id="btnLkpd" class="b o" style="padding:.45rem .85rem;font-size:.84rem" onclick="makeLKPD()">Buat LKPD dari Modul Ini</button>
+          <button id="btnLkpd" class="b g" style="padding:.42rem .75rem;font-size:.81rem" onclick="makeLKPD()">+ Buat LKPD</button>
         </div>
-        <div class="row" style="gap:.4rem">
-          <button class="b g" id="btnEdit" style="padding:.45rem .75rem;font-size:.82rem" onclick="toggleEdit()">Edit Teks</button>
-          <button class="b" style="background:#0284C7;padding:.45rem .75rem;font-size:.82rem" onclick="saveCurrentMod()">Simpan Modul</button>
-          <button class="b" style="background:#059669;padding:.45rem .75rem;font-size:.82rem" onclick="dlWord()">Unduh Word</button>
-          <button class="b o" style="padding:.45rem .75rem;font-size:.82rem" onclick="doPrint()">Cetak / PDF</button>
+        <div class="row" style="gap:.35rem">
+          <button class="b g" id="btnEdit" style="padding:.42rem .7rem;font-size:.81rem" onclick="toggleEdit()">Edit Teks</button>
+          <button class="b g" style="padding:.42rem .7rem;font-size:.81rem" onclick="saveCurrentMod()">Simpan</button>
+          <button class="b g" id="btnToggleFix" style="padding:.42rem .7rem;font-size:.81rem" onclick="toggleAiFix()">✨ Perbaiki AI</button>
+          <button class="b" style="background:#059669;padding:.42rem .75rem;font-size:.81rem" onclick="dlWord()">Word</button>
+          <button class="b o" style="padding:.42rem .75rem;font-size:.81rem" onclick="doPrint()">PDF</button>
         </div>
       </div>
-      <div id="modFixRow" class="row" style="margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--ln)" hidden>
-        <input id="modFixInp" placeholder="Tulis arahan perbaikan modul (mis. Pertajam soal esai jadi HOTS, sesuaikan contoh dengan konteks lokal)..." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')fixModul()">
-        <button id="btnFixMod" class="b" style="white-space:nowrap" onclick="fixModul()">Perbaiki Modul</button>
-      </div>
-      <div id="lkpdFixRow" class="row" style="margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--ln)" hidden>
-        <input id="lkpdFixInp" placeholder="Tulis arahan perbaikan LKPD (mis. Tambah 2 soal latihan di Kegiatan 2, sederhanakan petunjuk)..." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')fixLKPD()">
-        <button id="btnFixLkpd" class="b" style="white-space:nowrap" onclick="fixLKPD()">Perbaiki LKPD</button>
+      <div id="aiFixDrawer" style="margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--ln)" hidden>
+        <div id="modFixRow" class="row" hidden>
+          <input id="modFixInp" placeholder="Tulis arahan perbaikan modul (mis. Pertajam soal esai jadi HOTS, sesuaikan contoh lokal)..." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')fixModul()">
+          <button id="btnFixMod" class="b" style="white-space:nowrap" onclick="fixModul()">Perbaiki Modul dengan AI</button>
+        </div>
+        <div id="lkpdFixRow" class="row" hidden>
+          <input id="lkpdFixInp" placeholder="Tulis arahan perbaikan LKPD (mis. Tambah 2 soal latihan di Kegiatan 2, sederhanakan petunjuk)..." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')fixLKPD()">
+          <button id="btnFixLkpd" class="b" style="white-space:nowrap" onclick="fixLKPD()">Perbaiki LKPD dengan AI</button>
+        </div>
       </div>
     </div>
     <div id="docStage" class="doc-stage">
@@ -953,6 +956,15 @@ function renderDoc(m){
   setTimeout(drawGuides,60);
 }
 
+function toggleAiFix(){
+  var dr=el('#aiFixDrawer');if(!dr)return;
+  dr.hidden=!dr.hidden;
+  el('#btnToggleFix').className=dr.hidden?'b g':'b';
+  if(!dr.hidden){
+    var inp=viewMode=='lkpd'?el('#lkpdFixInp'):el('#modFixInp');
+    if(inp)inp.focus();
+  }
+}
 function updLkpdBar(){
   var bar=el('#lkpdBar'),hasM=!!db.cur,hasL=!!db.lkpd;
   if(bar)bar.hidden=!hasM;
@@ -961,7 +973,8 @@ function updLkpdBar(){
   el('#lkpdFixRow').hidden=!(hasL&&viewMode=='lkpd');
   el('#vMod').className=(viewMode=='mod'?'on':'');
   el('#vLkpd').className=(viewMode=='lkpd'?'on':'');
-  el('#btnLkpd').textContent=hasL?'Buat Ulang LKPD':'Buat LKPD dari Modul Ini';
+  el('#btnLkpd').hidden=hasL&&viewMode!='lkpd';
+  el('#btnLkpd').textContent=hasL?'↻ Buat Ulang LKPD':'+ Buat LKPD';
 }
 function fixModul(){
   var m=db.cur;if(!m){toast('Buat atau buka Modul Ajar terlebih dahulu');return}
@@ -977,7 +990,7 @@ function fixModul(){
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})
   }).then(function(r){return r.json()}).then(function(d){
-    btn.disabled=false;btn.textContent='Perbaiki Modul';
+    btn.disabled=false;btn.textContent='Perbaiki Modul dengan AI';
     var raw=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text;
     if(!raw)throw new Error((d&&d.error&&d.error.message)||'Respons kosong');
     raw=raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
@@ -989,7 +1002,7 @@ function fixModul(){
     if(NM._hid){var hi=db.hist.find(function(x){return x.id==NM._hid});if(hi)hi.data=NM}
     viewMode='mod';save();fillFormFromMod(NM);renderDoc(NM);updLkpdBar();el('#modFixInp').value='';toast('Modul ajar berhasil diperbaiki!');
   }).catch(function(err){
-    btn.disabled=false;btn.textContent='Perbaiki Modul';
+    btn.disabled=false;btn.textContent='Perbaiki Modul dengan AI';
     toast('Gagal memperbaiki modul: '+(err.message||'coba lagi'));
   });
 }
@@ -1008,7 +1021,7 @@ function fixLKPD(){
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})
   }).then(function(r){return r.json()}).then(function(d){
-    btn.disabled=false;btn.textContent='Perbaiki LKPD';
+    btn.disabled=false;btn.textContent='Perbaiki LKPD dengan AI';
     var raw=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text;
     if(!raw)throw new Error((d&&d.error&&d.error.message)||'Respons kosong');
     raw=raw.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
@@ -1018,7 +1031,7 @@ function fixLKPD(){
     if(db.cur&&db.cur._hid){var hi=db.hist.find(function(x){return x.id==db.cur._hid});if(hi)hi.lkpd=NL}
     viewMode='lkpd';save();renderLKPD(NL);updLkpdBar();el('#lkpdFixInp').value='';toast('LKPD berhasil diperbaiki!');
   }).catch(function(err){
-    btn.disabled=false;btn.textContent='Perbaiki LKPD';
+    btn.disabled=false;btn.textContent='Perbaiki LKPD dengan AI';
     toast('Gagal memperbaiki LKPD: '+(err.message||'coba lagi'));
   });
 }
