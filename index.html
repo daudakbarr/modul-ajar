@@ -107,11 +107,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 <header class="top noprint">
   <div><h1>Generator Modul Ajar Mendalam</h1><small>Otomatis berbantuan Gemini AI · Dikembangkan oleh <b>Daud Akbar, M.Pd</b></small></div>
   <div class="row">
-    <button class="b g" onclick="askNewModule()">+ Modul Baru</button>
-    <button class="b" style="background:#0284C7" onclick="saveCurrentMod()">Simpan Modul</button>
-    <button class="b g" id="btnEdit" onclick="toggleEdit()">Edit Teks</button>
-    <button class="b" style="background:#059669" onclick="dlWord()">Unduh Word (.doc)</button>
-    <button class="b o" onclick="doPrint()">Simpan PDF / Cetak</button>
+    <button class="b o" onclick="askNewModule()">+ Modul Baru</button>
   </div>
 </header>
 
@@ -119,8 +115,8 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
   <aside class="noprint">
     <div class="pills">
       <button id="tForm" class="on" onclick="setTab('form')">Buat Modul</button>
-      <button id="tSet" onclick="setTab('set')">Identitas &amp; API</button>
       <button id="tHist" onclick="setTab('hist')">Tersimpan</button>
+      <button id="tSet" onclick="setTab('set')">Pengaturan</button>
     </div>
 
     <div id="pForm">
@@ -298,6 +294,11 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
     </div>
 
     <div id="pSet" hidden>
+      <div class="pills" style="margin-bottom:.7rem">
+        <button id="stId" class="on" onclick="setSubTab('id')">Identitas &amp; Kop</button>
+        <button id="stApi" onclick="setSubTab('api')">API Key</button>
+      </div>
+      <div id="subId">
       <div class="card">
         <h2>Logo Kop Surat (Paling Atas)</h2>
         <div style="margin-bottom:.75rem">
@@ -322,10 +323,13 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         <label class="f">Nama Kepala Sekolah<input id="sKep" onchange="saveCfg()"></label><br>
         <label class="f">NIP Kepala Sekolah<input id="sNipK" onchange="saveCfg()"></label>
       </div>
+      </div>
+      <div id="subApi" hidden>
       <div class="card">
         <h2>Gemini API Key</h2>
         <p style="font-size:.82rem;color:var(--mu);margin:0 0 .5rem">Diperlukan agar tombol <b>Generate dengan AI</b> menyusun modul otomatis dari Gemini API (tersimpan lokal di browser Anda). Tanpa API Key, Anda tetap bisa memakai tombol <b>Draf Tanpa AI</b>.</p>
         <label class="f">API Key<input id="sKey" type="password" placeholder="AQ.... atau AIza..." onchange="saveCfg()" onkeydown="if(event.key==='Enter'){saveCfg();setTab('form')}"></label><br><div class="row"><button class="b" onclick="saveCfg()">Simpan API Key</button><button class="b g" onclick="saveCfg();setTab('form')">Simpan &amp; Buat Modul</button></div>
+      </div>
       </div>
     </div>
 
@@ -343,16 +347,19 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 
   <main>
     <div id="lkpdBar" class="card noprint" style="margin-bottom:.8rem;padding:.75rem 1rem">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
-          <span id="lkpdMsg" style="font-size:.86rem;font-weight:600;color:#1E3A8A">Perlu sekalian buat LKPD sesuai langkah modul ini?</span>
-        </div>
-        <div class="row">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap">
+        <div class="row" style="gap:.45rem">
           <div id="docTabs" class="pills" style="margin:0" hidden>
             <button id="vMod" class="on" onclick="setView('mod')">Modul Ajar</button>
             <button id="vLkpd" onclick="setView('lkpd')">LKPD</button>
           </div>
           <button id="btnLkpd" class="b o" style="padding:.45rem .85rem;font-size:.84rem" onclick="makeLKPD()">Buat LKPD dari Modul Ini</button>
+        </div>
+        <div class="row" style="gap:.4rem">
+          <button class="b g" id="btnEdit" style="padding:.45rem .75rem;font-size:.82rem" onclick="toggleEdit()">Edit Teks</button>
+          <button class="b" style="background:#0284C7;padding:.45rem .75rem;font-size:.82rem" onclick="saveCurrentMod()">Simpan Modul</button>
+          <button class="b" style="background:#059669;padding:.45rem .75rem;font-size:.82rem" onclick="dlWord()">Unduh Word</button>
+          <button class="b o" style="padding:.45rem .75rem;font-size:.82rem" onclick="doPrint()">Cetak / PDF</button>
         </div>
       </div>
       <div id="modFixRow" class="row" style="margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--ln)" hidden>
@@ -408,11 +415,18 @@ function el(s){return document.querySelector(s)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(m){var t=el('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTm);toastTm=setTimeout(function(){t.style.display='none'},2600)}
 
-function setTab(t){
+function setSubTab(st){
+  el('#subId').hidden=(st!='id');
+  el('#subApi').hidden=(st!='api');
+  el('#stId').className=(st=='id'?'on':'');
+  el('#stApi').className=(st=='api'?'on':'');
+}
+function setTab(t,sub){
   ['form','set','hist'].forEach(function(x){
     el('#p'+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!=t);
     el('#t'+x.charAt(0).toUpperCase()+x.slice(1)).className=(x==t?'on':'');
   });
+  if(t=='set'&&sub)setSubTab(sub);
   if(t=='hist')renderHist();
 }
 function toggleOpsiPG(){
@@ -776,7 +790,7 @@ function loadSample(silent){
 function genAI(){
   var mat=el('#fMateri').value.trim();
   if(!mat){toast('Isi Materi Pokok terlebih dahulu');return}
-  if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API');setTab('set');return}
+  if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key');setTab('set','api');return}
   var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
   var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
   var tp=el('#fTP').value.trim(),model=el('#fModel').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,kel=el('#fKelompok').checked,antar=el('#fAntar').checked,pres=el('#fPres').checked;
@@ -947,13 +961,12 @@ function updLkpdBar(){
   el('#lkpdFixRow').hidden=!(hasL&&viewMode=='lkpd');
   el('#vMod').className=(viewMode=='mod'?'on':'');
   el('#vLkpd').className=(viewMode=='lkpd'?'on':'');
-  el('#lkpdMsg').textContent=hasL?'Tampilan aktif: '+(viewMode=='lkpd'?'LKPD Siswa':'Modul Ajar'):'Modul siap! Perlu sekalian buat LKPD sesuai langkah & metode modul ini?';
   el('#btnLkpd').textContent=hasL?'Buat Ulang LKPD':'Buat LKPD dari Modul Ini';
 }
 function fixModul(){
   var m=db.cur;if(!m){toast('Buat atau buka Modul Ajar terlebih dahulu');return}
   var req=el('#modFixInp').value.trim();if(!req){toast('Tulis arahan perbaikan modul dulu');return}
-  if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API untuk perbaikan AI');setTab('set');return}
+  if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key untuk perbaikan AI');setTab('set','api');return}
   var btn=el('#btnFixMod');btn.disabled=true;btn.textContent='Memperbaiki…';
   var cleanM=Object.assign({},m);delete cleanM.customHtml;delete cleanM._hid;
   var prompt='Perbaiki Rencana Pembelajaran Mendalam (Modul Ajar) berikut dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) sesuai arahan guru.\n'
@@ -983,7 +996,7 @@ function fixModul(){
 function fixLKPD(){
   var L=db.lkpd;if(!L){toast('Buat LKPD terlebih dahulu');return}
   var req=el('#lkpdFixInp').value.trim();if(!req){toast('Tulis arahan perbaikan LKPD dulu');return}
-  if(!db.cfg.key){toast('Isi Gemini API Key dulu di tab Identitas & API untuk perbaikan AI');setTab('set');return}
+  if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key untuk perbaikan AI');setTab('set','api');return}
   var btn=el('#btnFixLkpd');btn.disabled=true;btn.textContent='Memperbaiki…';
   var cleanL=Object.assign({},L);delete cleanL.customHtml;
   var prompt='Perbaiki LKPD berikut dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) sesuai arahan guru.\n'
