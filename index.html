@@ -382,6 +382,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         </div>
       </div>
     </div>
+    <div id="activeModTitle" class="noprint" hidden style="margin:0 0 .55rem;padding:.45rem .85rem;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;font-size:.83rem;color:#1E3A8A;font-weight:600"></div>
     <div id="docStage" class="doc-stage">
       <div id="doc" class="doc-wrap" oninput="drawGuides()"></div>
       <div id="pageGuides" class="noprint"></div>
@@ -418,10 +419,11 @@ function load(){
   d=Object.assign({},DEF,d||{});
   d.cfg=Object.assign({},DEF.cfg,d.cfg||{});
   d.prn=Object.assign({},DEF.prn,d.prn||{});
+  d.cur=null;d.lkpd=null;
   return d;
 }
 var db=load(),toastTm,viewMode='mod';
-function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify({cfg:db.cfg,prn:db.prn,hist:db.hist}))}catch(e){}}
 function el(s){return document.querySelector(s)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(m){var t=el('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTm);toastTm=setTimeout(function(){t.style.display='none'},2600)}
@@ -975,6 +977,14 @@ function updLkpdBar(){
   el('#vLkpd').className=(viewMode=='lkpd'?'on':'');
   el('#btnLkpd').hidden=hasL;
   el('#btnLkpd').textContent='+ Buat LKPD';
+  var ttl=el('#activeModTitle');
+  if(ttl){
+    ttl.hidden=!hasM;
+    if(hasM){
+      var m=db.cur,nm=(m.materi||'Modul Ajar')+(m.mapel?' ('+m.mapel+(m.kelas?' · '+m.kelas:'')+(m.fase?' Fase '+m.fase:'')+')':'');
+      ttl.textContent=(viewMode=='lkpd'?'Sedang membuka LKPD: ':'Sedang membuka Modul: ')+nm;
+    }
+  }
 }
 function fixModul(){
   var m=db.cur;if(!m){toast('Buat atau buka Modul Ajar terlebih dahulu');return}
