@@ -746,7 +746,7 @@ function genOffline(){
     'Two Stay Two Stray (TSTS)':['Memahami konsep awal '+mat+' dan berdiskusi menyusun ringkasan di kelompok asal.','Two Stay Two Stray: dua anggota bertamu ke kelompok lain untuk menggali informasi, dua anggota tinggal mempresentasikan hasil kelompoknya.','Kembali ke kelompok asal, menyelaraskan temuan, dan merefleksikan pembelajaran.'],
     'Jigsaw':['Pembagian sub-materi '+mat+' ke kelompok asal dan mengidentifikasi fokus belajar.','Diskusi di kelompok ahli lalu kembali ke kelompok asal untuk saling mempresentasikan dan mengajarkan bagiannya.','Presentasi kelas, penguatan konsep oleh guru, dan refleksi bersama.'],
     'Group to Group Exchange (GGE)':['Pembagian sub-topik '+mat+' yang berbeda ke tiap kelompok untuk dikaji dan didiskusikan secara mendalam.','Pertukaran antar kelompok (Group to Group Exchange): perwakilan atau anggota kelompok berpindah/bertukar posisi untuk mempresentasikan hasil topik kelompoknya dan menanggapi pertanyaan kelompok lain.','Diskusi pleno kelas untuk menyelaraskan seluruh sub-topik '+mat+', penguatan konsep oleh guru, dan refleksi bersama.']
-  }[model]||['Murid mengamati stimulus/masalah awal terkait '+mat+' dan menggali dugaan awal.','Murid mengerjakan aktivitas/LKPD dan menyajikan hasil temuan '+mat+'.','Murid menyusun kesimpulan dan merefleksikan proses belajarnya.'];
+  }[model]||['Guru menyajikan stimulus atau masalah awal terkait '+mat+' dan memandu murid menggali dugaan awal.','Guru membimbing murid mengerjakan aktivitas/LKPD dan memfasilitasi penyajian hasil temuan '+mat+'.','Guru memandu murid menyusun kesimpulan dan merefleksikan proses belajarnya.'];
   var m={
     namaFile:namaFile,mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,jp:jp,mnt:mnt,waktu:waktu,model:model,metode:metode,desc:desc,obsDim:obsDim,kelompok:kel,antar:antar,pres:pres,
     identitas_murid:{pengetahuan_awal:'Murid telah mengenal konsep prasyarat sebelum mempelajari '+mat+'.',minat:'Murid tertarik pada pembelajaran interaktif, visual, dan pemecahan masalah nyata.',latar_belakang:'Kesiapan belajar murid beragam sehingga memerlukan pendampingan bertahap.',kebutuhan_belajar:'Murid memerlukan pengalaman mengamati, mencoba, berdiskusi, dan menyimpulkan melalui '+model+'.'},
@@ -755,7 +755,7 @@ function genOffline(){
     cp:'Peserta didik mampu memahami, menganalisis, dan menerapkan konsep '+mat+' untuk memecahkan masalah kontekstual.',
     lintas_disiplin:'Integrasi dengan Teknologi Informasi serta konteks sains/kehidupan sehari-hari.',
     tp:tps,
-    pedagogis:{model:model,strategi:'Pembelajaran Mendalam (Berkesadaran, Bermakna, Menggembirakan) berbasis '+metode+'.',metode:metode+', tanya jawab, eksplorasi, dan latihan terbimbing.'},
+    pedagogis:{pendekatan:'Pembelajaran Mendalam (Deep Learning — Berkesadaran, Bermakna, Menggembirakan)',model:model,strategi:'Konstruktivistik dan berdiferensiasi berbasis '+metode+'.',metode:metode+', tanya jawab, eksplorasi, dan latihan terbimbing.'},
     kemitraan:'Guru sebagai fasilitator; murid berkolaborasi aktif dalam proses penemuan konsep.',
     lingkungan:{fisik:'Pengaturan tempat duduk mendukung diskusi dan interaksi.',virtual:'Pemanfaatan media digital/presentasi dan kuis formatif.',budaya:'Budaya rasa ingin tahu, saling menghargai, dan berpikir kritis.'},
     digital:['Media presentasi / simulasi konsep '+mat+'.','LKPD / lembar aktivitas terstruktur.','Tes formatif di akhir pembelajaran.'],
@@ -768,22 +768,22 @@ function genOffline(){
         'Guru memberikan apersepsi kontekstual terkait '+mat+' serta menyampaikan tujuan pembelajaran dan alur kegiatan (Bermakna).'
       ],
       memahami:[
-        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][0])||'Tahap Awal '+model)+'] '+syn[0],
-        'Guru memberi pertanyaan pemantik dan murid '+((metode.indexOf('Mandiri')>=0)?'mengamati serta menggali pemahaman awal secara mandiri.':'berdiskusi awal bersama kelompok untuk mengidentifikasi konsep.')
+        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][0])||'Tahap Awal '+model)+'] Guru memfasilitasi tahap awal: '+syn[0],
+        'Guru memberikan pertanyaan pemantik dan mengarahkan murid untuk '+((metode.indexOf('Mandiri')>=0)?'mengamati serta menggali pemahaman awal secara mandiri.':'berdiskusi awal dalam kelompok untuk mengidentifikasi konsep.')
       ],
       mengaplikasi:[
-        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][1])||'Tahap Inti '+model)+'] '+(desc?'Skenario pembelajaran: '+desc:syn[1]),
-        'Murid melaksanakan aktivitas '+metode+' ('+((metode.indexOf('Mandiri')>=0)?'eksplorasi dan pemecahan masalah secara individu tanpa berkelompok':'kolaborasi dan diskusi aktif dalam kelompok')+') dengan bimbingan/scaffolding guru yang menggembirakan.'
+        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][1])||'Tahap Inti '+model)+'] Guru memandu kegiatan inti: '+(desc?'Skenario pembelajaran: '+desc:syn[1]),
+        'Guru membimbing dan memberi scaffolding selama aktivitas '+metode+' ('+((metode.indexOf('Mandiri')>=0)?'mengarahkan eksplorasi dan pemecahan masalah secara individu tanpa berkelompok':'memfasilitasi kolaborasi dan diskusi aktif dalam kelompok')+') dalam suasana belajar yang menggembirakan.'
       ],
       merefleksi:[
-        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][LKPD_SYNTAX[model].length-1])||'Tahap Akhir '+model)+'] '+syn[2],
-        'Murid merefleksikan pengalaman belajar, menyimpulkan konsep inti '+mat+', dan guru memberi penguatan.'
+        '['+((LKPD_SYNTAX[model]&&LKPD_SYNTAX[model][LKPD_SYNTAX[model].length-1])||'Tahap Akhir '+model)+'] Guru memfasilitasi tahap akhir: '+syn[2],
+        'Guru memandu murid merefleksikan pengalaman belajar, membimbing penyusunan kesimpulan konsep inti '+mat+', dan memberikan penguatan.'
       ],
       penutup:[
         'Guru membimbing murid menyimpulkan poin-poin inti materi '+mat+' secara bersama-sama.',
         'Guru memberikan penguatan konsep utama dan meluruskan miskonsepsi yang masih muncul selama pembelajaran.',
-        'Guru bersama murid melakukan refleksi singkat mengenai pemahaman, pengalaman belajar yang berkesan, dan manfaat materi dalam kehidupan nyata.',
-        'Murid mengerjakan tes formatif secara individu untuk mengukur ketercapaian tujuan pembelajaran.',
+        'Guru memandu murid melakukan refleksi singkat mengenai pemahaman, pengalaman belajar yang berkesan, dan manfaat materi dalam kehidupan nyata.',
+        'Guru memberikan tes formatif secara individu dan mengawasi pelaksanaannya untuk mengukur ketercapaian tujuan pembelajaran.',
         'Guru memberikan apresiasi, umpan balik, informasi tindak lanjut/materi pertemuan berikutnya, lalu menutup pembelajaran dengan doa dan salam (Berkesadaran).'
       ]
     },
@@ -920,7 +920,9 @@ function genAI(){
   var prompt='Buat Rencana Pembelajaran Mendalam (RPP Mendalam Kurikulum Merdeka) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) dengan spesifikasi:\n'
     +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+'\n'
     +'- Metode Pembelajaran: '+metode+' ('+(metode.indexOf('Mandiri')>=0?'kegiatan dilaksanakan secara eksplorasi mandiri/individu tanpa berkelompok':'kegiatan dilaksanakan secara kooperatif/berkelompok')+')\n'
-    +'- KOLABORASI SINTAKS MODEL & KEGIATAN INTI: Tahapan Memahami, Mengaplikasi, dan Merefleksi WAJIB disusun berurutan mengikuti fase sintaks resmi '+model+' ('+(LKPD_SYNTAX[model]||[]).join(' → ')+') sambil menuliskan nama fase sintaksnya pada setiap langkah serta menerapkan prinsip Berkesadaran, Bermakna, dan Menggembirakan.\n'
+    +'- PENDEKATAN & 3 PILAR PEMBELAJARAN MENDALAM: Pendekatan wajib menggunakan Pembelajaran Mendalam (Deep Learning). Ketiga pilar—Berkesadaran (mindful), Bermakna (meaningful), dan Menggembirakan (joyful)—WAJIB hadir dan tercermin nyata di Kegiatan Awal, Kegiatan Inti (Memahami, Mengaplikasi, Merefleksi), dan Kegiatan Penutup.\n'
++'- SUDUT PANDANG AKTIVITAS GURU (WAJIB): Seluruh langkah pada Kegiatan Awal, Kegiatan Inti (Memahami, Mengaplikasi, Merefleksi), dan Kegiatan Penutup WAJIB ditulis sebagai AKTIVITAS GURU/PENDIDIK (contoh: "Guru membagi...", "Guru memfasilitasi...", "Guru membimbing..."). DILARANG memulai kalimat dengan subjek siswa seperti "Peserta didik melakukan...", "Siswa mengamati...", atau "Murid berdiskusi...".\n'
++'- KOLABORASI SINTAKS MODEL & KEGIATAN INTI (STANDAR DETAIL MAKSIMAL): Tahapan Memahami, Mengaplikasi, dan Merefleksi WAJIB disusun berurutan mengikuti fase sintaks resmi '+model+' ('+(LKPD_SYNTAX[model]||[]).join(' → ')+') sambil menuliskan nama fase sintaksnya pada setiap langkah. Setiap butir langkah wajib operasional dan detail (2–3 kalimat utuh mencakup tindakan guru dan aktivitas murid, DILARANG ringkas/generik, serta DILARANG menulis awalan huruf/angka seperti "a.", "(a)", atau "1." di awal teks item array).\n'
     +'- KEGIATAN AWAL (PENDAHULUAN) WAJIB LENGKAP MEMUAT 5 POIN: (a) Salam, doa, cek kehadiran & kesiapan; (b) Menyanyikan Lagu Indonesia Raya; (c) Guru menyapa murid dengan menanyakan kabar dan bersama-sama mendoakan murid yang tidak masuk karena sakit (nilai KSE: kesadaran sosial-empati); (d) Guru mengingatkan kembali tentang kesepakatan kelas dan merefleksikan ketercapaian kesepakatan kelas; (e) Guru memberikan apersepsi kontekstual dan menyampaikan tujuan pembelajaran.\n'
 +'- KEGIATAN PENUTUP WAJIB LENGKAP MEMUAT 5 POIN: (a) Guru bersama murid menyimpulkan materi pembelajaran secara bersama-sama; (b) Guru memberikan penguatan konsep dan meluruskan miskonsepsi; (c) Guru dan murid melakukan refleksi pengalaman belajar; (d) Pelaksanaan tes formatif individu; (e) Guru memberikan apresiasi, umpan balik, rencana tindak lanjut/materi berikutnya, serta menutup dengan doa dan salam (Berkesadaran).\n'
     +(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
@@ -932,7 +934,7 @@ function genAI(){
     +'- Pengayaan: '+np+' soal Uraian\n'
 +'ATURAN KATA KERJA OPERASIONAL (KKO) & TAKSONOMI SOLO UNTUK SOAL:\n'
 +'- Analisis KKO pada Tujuan Pembelajaran (TP) dan sesuaikan soal dengan level Taksonomi SOLO: Unistruktural (mengidentifikasi/menyebutkan satu konsep), Multistruktural (menjelaskan/menerapkan beberapa unsur), Relasional (menganalisis hubungan/membandingkan/menyimpulkan/memecahkan masalah kontekstual), dan Abstrak Meluas/Extended Abstract (mengevaluasi/merancang/menggeneralisasi ke situasi baru).\n'
-+'- Tes Formatif (Asesmen Akhir): wajib sesuai level KKO pada TP.\n'
++'- Tes Formatif (Asesmen Akhir): wajib sesuai level KKO pada TP dan setiap soal harus memakai konteks/stimulus nyata (cerita, data, atau kasus), bukan pertanyaan hafalan pendek.\n'
 +'- Soal Remedial: fokus level Unistruktural–Multistruktural (penguatan dasar bertahap menuju TP).\n'
 +'- Soal Pengayaan: fokus level Relasional–Abstrak Meluas (HOTS & transfer konsep ke konteks baru).\n\n'
     +'PENTING: Gunakan simbol matematika/kimia Unicode yang rapi (seperti x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX seperti $...$ atau \\\\frac.\n\nStruktur JSON wajib persis seperti skema berikut:\n'
@@ -940,7 +942,7 @@ function genAI(){
     +'"identitas_materi":{"konseptual":"...","prosedural":"...","nilai_karakter":"...","relevansi":"...","kesulitan":"...","struktur":["..."]},'
     +'"dimensi":[{"nama":"...","keterkaitan":"...","sub_elemen":"...","indikator":["..."]}],'
     +'"cp":"...","lintas_disiplin":"...","tp":["..."],'
-    +'"pedagogis":{"model":"...","strategi":"...","metode":"..."},'
+    +'"pedagogis":{"pendekatan":"Pembelajaran Mendalam (Deep Learning — Berkesadaran, Bermakna, Menggembirakan)","model":"...","strategi":"...","metode":"..."},'
     +'"kemitraan":"...","lingkungan":{"fisik":"...","virtual":"...","budaya":"..."},'
     +'"digital":["..."],'
     +'"pengalaman":{"awal":["..."],"memahami":["..."],"mengaplikasi":["..."],"merefleksi":["..."],"penutup":["..."]},'
@@ -968,8 +970,10 @@ function genAI(){
 
 function arr(v){return Array.isArray(v)?v:(v!=null&&v!==''?[v]:[])}
 function txt(v){if(v==null)return'';if(typeof v=='object')return v.tanya||v.pertanyaan||v.teks||v.isi||v.nama||JSON.stringify(v);return String(v)}
-function li(a){return'<ol style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(txt(x))+'</li>'}).join('')+'</ol>'}
-function ul(a){return'<ul style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(txt(x))+'</li>'}).join('')+'</ul>'}
+function cleanNum(t){return String(t||'').replace(/^\s*(?:\([a-z0-9]{1,2}\)|[a-z0-9]{1,2}[.)])\s+/i,'')}
+function li(a){return'<ol style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(cleanNum(txt(x)))+'</li>'}).join('')+'</ol>'}
+function la(a){return'<ol type="a" style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(cleanNum(txt(x)))+'</li>'}).join('')+'</ol>'}
+function ul(a){return'<ul style="margin:.25rem 0 .6rem 1.2rem;padding:0">'+arr(a).map(function(x){return'<li>'+esc(cleanNum(txt(x)))+'</li>'}).join('')+'</ul>'}
 function renderExtraVal(v){
   if(v==null||v==='')return'';
   if(typeof v!='object')return'<p style="margin:.2rem 0 .5rem">'+esc(v)+'</p>';
@@ -1094,20 +1098,20 @@ function renderDoc(m){
     +'<div class="sec-h">B. IDENTIFIKASI</div>'
     +'<div class="sub-h">1. Identifikasi Murid</div><ul style="margin:.2rem 0 .6rem 1.2rem;padding:0"><li><b>Pengetahuan Awal:</b> '+esc(m.identitas_murid.pengetahuan_awal)+'</li><li><b>Minat:</b> '+esc(m.identitas_murid.minat)+'</li><li><b>Latar Belakang:</b> '+esc(m.identitas_murid.latar_belakang)+'</li><li><b>Kebutuhan Belajar:</b> '+esc(m.identitas_murid.kebutuhan_belajar)+'</li></ul>'
     +'<div class="sub-h">2. Identifikasi Materi Pelajaran</div><ul style="margin:.2rem 0 .6rem 1.2rem;padding:0"><li><b>Pengetahuan Konseptual:</b> '+esc(m.identitas_materi.konseptual)+'</li><li><b>Pengetahuan Prosedural:</b> '+esc(m.identitas_materi.prosedural)+'</li><li><b>Nilai &amp; Karakter:</b> '+esc(m.identitas_materi.nilai_karakter)+'</li><li><b>Relevansi Kehidupan:</b> '+esc(m.identitas_materi.relevansi)+'</li><li><b>Tingkat Kesulitan:</b> '+esc(m.identitas_materi.kesulitan)+'</li></ul>'
-    +'<div class="sub-h">Struktur Materi:</div>'+li(m.identitas_materi.struktur)
+    +'<div class="sub-h">Struktur Materi:</div>'+la(m.identitas_materi.struktur)
     +'<div class="sub-h">3. Dimensi Profil Lulusan</div><table class="rt"><tr><th style="width:28%">Dimensi Profil Lulusan</th><th>Keterkaitan dengan Pembelajaran</th></tr>'+arr(m.dimensi).map(function(d){return'<tr><td><b>'+esc(d.nama)+'</b></td><td>'+esc(d.keterkaitan)+'</td></tr>'}).join('')+'</table>'
     +'<div class="sec-h">C. DESAIN PEMBELAJARAN</div>'
     +'<div class="sub-h">1. Capaian Pembelajaran (CP)</div><p style="margin:.2rem 0 .5rem">'+esc(m.cp)+'</p>'
     +'<div class="sub-h">2. Lintas Disiplin Ilmu</div><p style="margin:.2rem 0 .5rem">'+esc(m.lintas_disiplin)+'</p>'
-    +'<div class="sub-h">3. Tujuan Pembelajaran (TP)</div>'+li(m.tp)
-    +'<div class="sub-h">4. Praktik Pedagogis</div><ul style="margin:.2rem 0 .5rem 1.2rem;padding:0"><li><b>Model:</b> '+esc(m.pedagogis.model)+'</li><li><b>Strategi:</b> '+esc(m.pedagogis.strategi)+'</li><li><b>Metode:</b> '+esc(m.pedagogis.metode)+'</li></ul>'
+    +'<div class="sub-h">3. Tujuan Pembelajaran (TP)</div>'+la(m.tp)
+    +'<div class="sub-h">4. Praktik Pedagogis</div><ul style="margin:.2rem 0 .5rem 1.2rem;padding:0"><li><b>Pendekatan:</b> '+esc(m.pedagogis.pendekatan||'Pembelajaran Mendalam (Deep Learning — Berkesadaran, Bermakna, Menggembirakan)')+'</li><li><b>Model:</b> '+esc(m.pedagogis.model)+'</li><li><b>Strategi:</b> '+esc(m.pedagogis.strategi)+'</li><li><b>Metode:</b> '+esc(m.pedagogis.metode)+'</li></ul>'
     +'<div class="sub-h">5. Kemitraan Pembelajaran</div><p style="margin:.2rem 0 .5rem">'+esc(m.kemitraan)+'</p>'
     +'<div class="sub-h">6. Lingkungan Pembelajaran</div><ul style="margin:.2rem 0 .5rem 1.2rem;padding:0"><li><b>Ruang Fisik:</b> '+esc(m.lingkungan.fisik)+'</li><li><b>Ruang Virtual:</b> '+esc(m.lingkungan.virtual)+'</li><li><b>Budaya Belajar:</b> '+esc(m.lingkungan.budaya)+'</li></ul>'
-    +'<div class="sub-h">7. Pemanfaatan Digital</div>'+li(m.digital)
+    +'<div class="sub-h">7. Pemanfaatan Digital</div>'+la(m.digital)
     +'<div class="sec-h">D. PENGALAMAN BELAJAR</div>'
-    +'<div class="sub-h">1. Kegiatan Awal (Berkesadaran dan Bermakna)</div>'+li(m.pengalaman.awal)
-    +'<div class="sub-h">2. Kegiatan Inti</div><div style="margin-left:.6rem"><b>a. Memahami</b>'+ul(m.pengalaman.memahami)+'<b>b. Mengaplikasi</b>'+ul(m.pengalaman.mengaplikasi)+'<b>c. Merefleksi</b>'+ul(m.pengalaman.merefleksi)+'</div>'
-    +'<div class="sub-h">3. Kegiatan Penutup (Berkesadaran)</div>'+li(m.pengalaman.penutup)
+    +'<div class="sub-h">1. Kegiatan Awal (Berkesadaran, Bermakna, dan Menggembirakan)</div>'+la(m.pengalaman.awal)
+    +'<div class="sub-h">2. Kegiatan Inti (Berkesadaran, Bermakna, dan Menggembirakan)</div><div style="margin-left:.8rem"><b>a. Memahami</b>'+li(m.pengalaman.memahami)+'<b>b. Mengaplikasi</b>'+li(m.pengalaman.mengaplikasi)+'<b>c. Merefleksi</b>'+li(m.pengalaman.merefleksi)+'</div>'
+    +'<div class="sub-h">3. Kegiatan Penutup (Berkesadaran, Bermakna, dan Menggembirakan)</div>'+la(m.pengalaman.penutup)
     +'<div class="sec-h">E. ASESMEN PEMBELAJARAN</div><table class="rt"><tr><th style="width:22%">Jenis Asesmen</th><th style="width:26%">Bentuk</th><th>Deskripsi</th></tr><tr><td><b>Asesmen Awal</b></td><td>'+esc(m.asesmen.awal.bentuk)+'</td><td>'+esc(m.asesmen.awal.deskripsi)+'</td></tr><tr><td><b>Asesmen Proses</b></td><td>'+esc(m.asesmen.proses.bentuk)+'</td><td>'+esc(m.asesmen.proses.deskripsi)+'</td></tr><tr><td><b>Asesmen Akhir</b></td><td>'+esc(m.asesmen.akhir.bentuk)+'</td><td>'+esc(m.asesmen.akhir.deskripsi)+'</td></tr></table>'
     +(arr(m.bagian_tambahan).map(function(b){
       if(!b)return'';
@@ -1148,7 +1152,7 @@ function fixModul(){
     +'ARAHAN PERBAIKAN WAJIB DITERAPKAN: '+req+'\n\n'
     +'Data Modul Ajar saat ini:\n'+JSON.stringify(cleanM)+'\n\n'
     +'ATURAN PENTING:\n'
-    +'1. WAJIB ubah dan perbarui isi bagian yang relevan (TP, pengalaman belajar, contoh, soal asesmen/remedial/pengayaan, dll.) agar benar-benar mencerminkan arahan guru di atas. Pastikan soal formatif, remedial, dan pengayaan selaras dengan KKO pada TP berdasarkan Taksonomi SOLO (Unistruktural, Multistruktural, Relasional, Abstrak Meluas). JANGAN sekadar menyalin ulang data lama tanpa perubahan.\n'
+    +'1. WAJIB ubah dan perbarui isi bagian yang relevan (TP, pengalaman belajar, contoh, soal asesmen/remedial/pengayaan, dll.) agar benar-benar mencerminkan arahan guru di atas. Pastikan seluruh langkah pengalaman belajar ditulis dari sudut pandang AKTIVITAS GURU (bukan aktivitas siswa), serta soal formatif, remedial, dan pengayaan selaras dengan KKO pada TP berdasarkan Taksonomi SOLO. JANGAN sekadar menyalin ulang data lama tanpa perubahan.\n'
     +'2. Pertahankan nama key/struktur JSON yang sama persis (jika guru meminta bagian baru seperti glosarium/daftar pustaka/catatan tambahan, boleh tambahkan key "bagian_tambahan":[{"judul":"...","isi":"...","poin":["..."]}]), kembalikan berupa 1 objek JSON VALID (bukan array, tanpa markdown code fence).\n'
     +'3. Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX $...$.';
   callGeminiJSON(prompt,1,0.6).then(function(NM){
@@ -1235,7 +1239,7 @@ function makeLKPD(){
     +'- Tahap Merefleksi (Modul): '+arr(pg.merefleksi).join(' ')+'\n\n'
     +'ATURAN PENYUSUNAN WAJIB:\n'
     +'1. DILARANG memakai template langkah yang sama untuk semua model! Jumlah dan judul KEGIATAN pada LKPD WAJIB mengikuti fase sintaks model '+(m.model||ped.model||'pembelajaran di modul')+' berikut secara berurutan: '+synList.map(function(x,i){return'Kegiatan '+(i+1)+': '+x}).join(' → ')+', serta selaras dengan langkah Memahami, Mengaplikasi, dan Merefleksi pada Modul Ajar di atas.\n'
-    +'2. Sesuaikan petunjuk & instruksi kegiatan dengan mode '+(m.kelompok?'kerja kelompok':'kerja mandiri/individu')+'.\n'
+    +'2. Sesuaikan petunjuk & instruksi kegiatan dengan mode '+(m.kelompok?'kerja kelompok':'kerja mandiri/individu')+'. Tulis setiap instruksi dan pertanyaan secara operasional, mendalam, dan kontekstual (tidak generik/terlalu singkat).\n'
     +'3. Gunakan simbol matematika/kimia Unicode yang rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX $...$.\n'
     +'Struktur JSON wajib (1 objek JSON valid):\n'
     +'{"judul":"LKPD ...","petunjuk":["..."],"kegiatan":[{"judul":"KEGIATAN 1 — ...","subjudul":"...","instruksi":"...","tabel":{"kolom":["..."],"baris":[["..."]]},"pertanyaan":["..."],"kesimpulan":"..."}],"kesimpulan_akhir":{"kolom":["Aspek / Sub-materi","Konsep / Solusi yang Ditemukan"],"baris":[["..."]]}}';
