@@ -183,6 +183,10 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
           <input id="fMateri" placeholder="Mis. Transformasi Fungsi / Stoikiometri">
         </label>
         <br>
+        <label class="f">Capaian Pembelajaran (CP)
+          <textarea id="fCP" placeholder="Tuliskan CP dari Kurikulum Merdeka (atau kosongkan agar AI merumuskan otomatis)"></textarea>
+        </label>
+        <br>
         <label class="f">Tujuan Pembelajaran (TP)
           <textarea id="fTP" placeholder="Tuliskan TP Anda di sini (atau kosongkan agar AI merumuskan otomatis berdasarkan Materi)"></textarea>
         </label>
@@ -622,6 +626,7 @@ function fillFormFromMod(m){
   }
   el('#fJP').value=jp;el('#fMnt').value=mnt;
   el('#fMateri').value=m.materi||'';
+  el('#fCP').value=m.cp||'';
   el('#fTP').value=Array.isArray(m.tp)?m.tp.join('\n'):(m.tp||'');
   if(m.model){
     var opts=Array.from(el('#fModel').options);
@@ -676,7 +681,7 @@ function newModule(){
   db.cur=null;db.lkpd=null;viewMode='mod';
   el('#fNamaFile').value='';el('#fMapel').value='';el('#fKelas').value='';el('#fFase').value='';
   el('#fSmt').value='1 (Ganjil)';el('#fJP').value='';el('#fMnt').value='';
-  el('#fMateri').value='';el('#fTP').value='';el('#fDesc').value='';
+  el('#fMateri').value='';el('#fCP').value='';el('#fTP').value='';el('#fDesc').value='';
   el('#fModel').selectedIndex=0;el('#fMetode').selectedIndex=0;
   el('#fJenisDiag').value='Pilihan Ganda';el('#fNDiag').value=3;
   el('#fObsDim').checked=false;el('#fKelompok').checked=false;el('#fAntar').checked=false;el('#fPres').checked=false;
@@ -748,7 +753,7 @@ function genOffline(){
   var mat=el('#fMateri').value.trim()||'Materi Pembelajaran';
   var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
   var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
-  var tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,isMandiri=metode.indexOf('Mandiri')>=0,kel=!isMandiri&&el('#fKelompok').checked,antar=!isMandiri&&el('#fAntar').checked,pres=el('#fPres').checked;
+  var cpRaw=el('#fCP').value.trim(),tpRaw=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,isMandiri=metode.indexOf('Mandiri')>=0,kel=!isMandiri&&el('#fKelompok').checked,antar=!isMandiri&&el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,jpeng=el('#fJenisPeng').value,nop=+el('#fOpsiPG').value||5,withLkpd=(el('#fWithLkpd').value=='1');
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
@@ -776,7 +781,7 @@ function genOffline(){
     identitas_murid:{pengetahuan_awal:'Murid telah mengenal konsep prasyarat sebelum mempelajari '+mat+'.',minat:'Murid tertarik pada pembelajaran interaktif, visual, dan pemecahan masalah nyata.',latar_belakang:'Kesiapan belajar murid beragam sehingga memerlukan pendampingan bertahap.',kebutuhan_belajar:'Murid memerlukan pengalaman mengamati, mencoba, berdiskusi, dan menyimpulkan melalui '+model+'.'},
     identitas_materi:{konseptual:'Memahami konsep inti dan prinsip dasar pada '+mat+'.',prosedural:'Menerapkan langkah-langkah penyelesaian masalah terkait '+mat+'.',nilai_karakter:'Ketelitian, bernalar kritis, kerja sama, dan tanggung jawab.',relevansi:'Konsep '+mat+' berkaitan erat dengan fenomena dan teknologi dalam kehidupan sehari-hari.',kesulitan:'Sedang–tinggi; memerlukan pemahaman konsep sekaligus keterampilan analisis.',struktur:['Pengantar konsep '+mat,'Prinsip dan aturan utama '+mat,'Penerapan '+mat+' pada masalah kontekstual']},
     dimensi:dims.map(function(d){return{nama:d,keterkaitan:'Murid melatih '+d+' selama eksplorasi, diskusi, dan penyusunan kesimpulan '+mat+'.',sub_elemen:'Pengembangan '+d,indikator:['Aktif mengamati dan menanya','Mengolah informasi dengan tepat','Menyimpulkan hasil pembelajaran']}}),
-    cp:'Peserta didik mampu memahami, menganalisis, dan menerapkan konsep '+mat+' untuk memecahkan masalah kontekstual.',
+    cp:cpRaw||('Peserta didik mampu memahami, menganalisis, dan menerapkan konsep '+mat+' untuk memecahkan masalah kontekstual.'),
     lintas_disiplin:'Integrasi dengan Teknologi Informasi serta konteks sains/kehidupan sehari-hari.',
     tp:tps,
     pedagogis:{pendekatan:'Pembelajaran Mendalam (Deep Learning — Berkesadaran, Bermakna, Menggembirakan)',model:model,strategi:'Konstruktivistik dan berdiferensiasi berbasis '+metode+'.',metode:metode+', tanya jawab, eksplorasi, dan latihan terbimbing.'},
@@ -954,7 +959,7 @@ function genAI(){
   if(!db.cfg.key){toast('Isi Gemini API Key dulu di Pengaturan > API Key');setTab('set','api');return}
   var jp=el('#fJP').value.trim()||'2',mnt=el('#fMnt').value.trim()||'45',waktu=jp+' JP ('+jp+' x '+mnt+' menit)';
   var mapel=el('#fMapel').value.trim()||'Mata Pelajaran',kelas=el('#fKelas').value.trim(),fase=el('#fFase').value.trim(),smt=el('#fSmt').value;
-  var tp=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,isMandiri=metode.indexOf('Mandiri')>=0,kel=!isMandiri&&el('#fKelompok').checked,antar=!isMandiri&&el('#fAntar').checked,pres=el('#fPres').checked;
+  var cp=el('#fCP').value.trim(),tp=el('#fTP').value.trim(),model=el('#fModel').value,metode=el('#fMetode').value,desc=el('#fDesc').value.trim(),obsDim=el('#fObsDim').checked,isMandiri=metode.indexOf('Mandiri')>=0,kel=!isMandiri&&el('#fKelompok').checked,antar=!isMandiri&&el('#fAntar').checked,pres=el('#fPres').checked;
   var jd=el('#fJenisDiag').value,nd=+el('#fNDiag').value||3;
   var jf=el('#fJenisForm').value,jr=el('#fJenisRem').value,jpeng=el('#fJenisPeng').value,nop=+el('#fOpsiPG').value||5,withLkpd=(el('#fWithLkpd').value=='1');
   var nf=+el('#fNForm').value||5,nr=+el('#fNRem').value||5,np=+el('#fNPeng').value||5;
@@ -971,6 +976,7 @@ function genAI(){
     +'- KEGIATAN AWAL (PENDAHULUAN) WAJIB LENGKAP MEMUAT 5 POIN: (a) Salam, doa, cek kehadiran & kesiapan; (b) Menyanyikan Lagu Indonesia Raya; (c) Guru menyapa murid dengan menanyakan kabar dan bersama-sama mendoakan murid yang tidak masuk karena sakit (nilai KSE: kesadaran sosial-empati); (d) Guru mengingatkan kembali tentang kesepakatan kelas dan merefleksikan ketercapaian kesepakatan kelas; (e) Guru memberikan apersepsi kontekstual dan menyampaikan tujuan pembelajaran.\n'
 +'- KEGIATAN PENUTUP WAJIB LENGKAP MEMUAT 5 POIN: (a) Guru bersama murid menyimpulkan materi pembelajaran secara bersama-sama; (b) Guru memberikan penguatan konsep dan meluruskan miskonsepsi; (c) Guru dan murid melakukan refleksi pengalaman belajar; (d) Pelaksanaan tes formatif individu; (e) Guru memberikan apresiasi, umpan balik, rencana tindak lanjut/materi berikutnya, serta menutup dengan doa dan salam (Berkesadaran).\n'
     +(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
+    +(cp?'- Capaian Pembelajaran (CP) resmi dari guru (pertahankan dan jadikan dasar penyusunan TP): '+cp+'\n':'- Rumuskan Capaian Pembelajaran (CP) yang sesuai fase dan materi.\n')
     +(tp?'- Tujuan Pembelajaran yang diminta guru: '+tp+'\n':'- Rumuskan 3-4 Tujuan Pembelajaran yang terukur.\n')
     +'- Dimensi Profil Lulusan: '+dims.join(', ')+'\n'
     +'- Asesmen Awal (Tes Diagnostik): '+(jd=='Tanya Jawab Lisan'?'Tanya jawab lisan tanpa soal tertulis (array soal [])':nd+' soal diagnostik prasyarat jenis '+jd+(jd.indexOf('Pilihan')>=0?' dengan '+nop+' pilihan ('+huruf+')':''))+'\n'
@@ -1004,6 +1010,7 @@ function genAI(){
       var f=aiDims.find(function(x){return x&&x.nama&&x.nama.toLowerCase().indexOf(dn.toLowerCase().split(' ')[0])>=0});
       return f?Object.assign({},f,{nama:dn}):{nama:dn,keterkaitan:'Murid melatih '+dn+' selama pembelajaran '+mat+'.',sub_elemen:'Pengembangan '+dn,indikator:['Menunjukkan sikap '+dn,'Aktif dalam kegiatan','Menyimpulkan hasil pembelajaran']};
     });
+    if(cp)m.cp=cp;
     m.namaFile=namaFile;m.mapel=mapel;m.kelas=kelas;m.fase=fase;m.smt=smt;m.materi=mat;m.jp=jp;m.mnt=mnt;m.waktu=waktu;m.model=model;m.metode=metode;m.desc=desc;m.obsDim=obsDim;m.kelompok=kel;m.antar=antar;m.pres=pres;
     var hid=Date.now();m._hid=hid;db.cur=m;
     db.hist.unshift({id:hid,judul:namaFile||(mat+' ('+mapel+' · '+kelas+(fase?' Fase '+fase:'')+')'),tgl:new Date().toLocaleDateString('id-ID'),data:m,lkpd:null});
