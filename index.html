@@ -169,6 +169,7 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
             <option value="Think-Pair-Share (TPS)">Think-Pair-Share (TPS · Diskusi &amp; Presentasi)</option>
             <option value="Two Stay Two Stray (TSTS)">Two Stay Two Stray (TSTS · Presentasi Antar Kelompok)</option>
             <option value="Jigsaw">Jigsaw (Tim Ahli &amp; Presentasi)</option>
+            <option value="Group to Group Exchange (GGE)">Group to Group Exchange (GGE · Pertukaran Presentasi Kelompok)</option>
             <option value="Direct Instruction &amp; Latihan Mandiri">Pembelajaran Langsung &amp; Latihan Mandiri</option>
           </select>
         </label>
@@ -358,12 +359,11 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         <div class="row" style="gap:.35rem">
           <button class="b g" id="btnEdit" style="padding:.42rem .7rem;font-size:.81rem" onclick="toggleEdit()">Edit Teks</button>
           <button class="b g" style="padding:.42rem .7rem;font-size:.81rem" onclick="saveCurrentMod()">Simpan</button>
-          <button class="b g" id="btnToggleFix" style="padding:.42rem .7rem;font-size:.81rem" onclick="toggleAiFix()">✨ Perbaiki AI</button>
           <button class="b" style="background:#059669;padding:.42rem .75rem;font-size:.81rem" onclick="dlWord()">Word</button>
           <button class="b o" style="padding:.42rem .75rem;font-size:.81rem" onclick="doPrint()">PDF</button>
         </div>
       </div>
-      <div id="aiFixDrawer" style="margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--ln)" hidden>
+      <div id="aiFixDrawer" style="margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--ln)">
         <div id="modFixRow" class="row" hidden>
           <input id="modFixInp" placeholder="Tulis arahan perbaikan modul (mis. Pertajam soal esai jadi HOTS, sesuaikan contoh lokal)..." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')fixModul()">
           <button id="btnFixMod" class="b" style="white-space:nowrap" onclick="fixModul()">Perbaiki Modul dengan AI</button>
@@ -689,7 +689,8 @@ function genOffline(){
     'Gallery Walk (Pameran dan Presentasi Karya)':['Eksplorasi konsep '+mat+' dan penentuan tugas karya/poster per kelompok.','Menyusun karya di tiap pos, lalu dua anggota menjaga pos untuk mempresentasikan dan anggota lain berkunjung memberi umpan balik.','Refleksi hasil kunjungan karya, penguatan konsep, dan kesimpulan bersama.'],
     'Think-Pair-Share (TPS)':['Think: murid mengamati stimulus '+mat+' dan berpikir secara mandiri terlebih dahulu.','Pair & Share: berdiskusi berpasangan lalu mempresentasikan hasil pemikiran di depan kelas untuk ditanggapi.','Merefleksikan kesamaan/perbedaan gagasan dan menyimpulkan konsep inti.'],
     'Two Stay Two Stray (TSTS)':['Memahami konsep awal '+mat+' dan berdiskusi menyusun ringkasan di kelompok asal.','Two Stay Two Stray: dua anggota bertamu ke kelompok lain untuk menggali informasi, dua anggota tinggal mempresentasikan hasil kelompoknya.','Kembali ke kelompok asal, menyelaraskan temuan, dan merefleksikan pembelajaran.'],
-    'Jigsaw':['Pembagian sub-materi '+mat+' ke kelompok asal dan mengidentifikasi fokus belajar.','Diskusi di kelompok ahli lalu kembali ke kelompok asal untuk saling mempresentasikan dan mengajarkan bagiannya.','Presentasi kelas, penguatan konsep oleh guru, dan refleksi bersama.']
+    'Jigsaw':['Pembagian sub-materi '+mat+' ke kelompok asal dan mengidentifikasi fokus belajar.','Diskusi di kelompok ahli lalu kembali ke kelompok asal untuk saling mempresentasikan dan mengajarkan bagiannya.','Presentasi kelas, penguatan konsep oleh guru, dan refleksi bersama.'],
+    'Group to Group Exchange (GGE)':['Pembagian sub-topik '+mat+' yang berbeda ke tiap kelompok untuk dikaji dan didiskusikan secara mendalam.','Pertukaran antar kelompok (Group to Group Exchange): perwakilan atau anggota kelompok berpindah/bertukar posisi untuk mempresentasikan hasil topik kelompoknya dan menanggapi pertanyaan kelompok lain.','Diskusi pleno kelas untuk menyelaraskan seluruh sub-topik '+mat+', penguatan konsep oleh guru, dan refleksi bersama.']
   }[model]||['Murid mengamati stimulus/masalah awal terkait '+mat+' dan menggali dugaan awal.','Murid mengerjakan aktivitas/LKPD dan menyajikan hasil temuan '+mat+'.','Murid menyusun kesimpulan dan merefleksikan proses belajarnya.'];
   var m={
     mapel:mapel,kelas:kelas,fase:fase,smt:smt,materi:mat,jp:jp,mnt:mnt,waktu:waktu,model:model,desc:desc,obsDim:obsDim,kelompok:kel,antar:antar,pres:pres,
@@ -956,15 +957,6 @@ function renderDoc(m){
   setTimeout(drawGuides,60);
 }
 
-function toggleAiFix(){
-  var dr=el('#aiFixDrawer');if(!dr)return;
-  dr.hidden=!dr.hidden;
-  el('#btnToggleFix').className=dr.hidden?'b g':'b';
-  if(!dr.hidden){
-    var inp=viewMode=='lkpd'?el('#lkpdFixInp'):el('#modFixInp');
-    if(inp)inp.focus();
-  }
-}
 function updLkpdBar(){
   var bar=el('#lkpdBar'),hasM=!!db.cur,hasL=!!db.lkpd;
   if(bar)bar.hidden=!hasM;
@@ -973,7 +965,7 @@ function updLkpdBar(){
   el('#lkpdFixRow').hidden=!(hasL&&viewMode=='lkpd');
   el('#vMod').className=(viewMode=='mod'?'on':'');
   el('#vLkpd').className=(viewMode=='lkpd'?'on':'');
-  el('#btnLkpd').hidden=hasL&&viewMode!='lkpd';
+  el('#btnLkpd').hidden=false;
   el('#btnLkpd').textContent=hasL?'↻ Buat Ulang LKPD':'+ Buat LKPD';
 }
 function fixModul(){
