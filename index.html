@@ -51,12 +51,17 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
 .rt tr:nth-child(even) td{background:color-mix(in srgb,var(--doc-ac) 8%,#fff)}
 .ttd{display:flex;justify-content:space-between;margin-top:1.5rem;gap:2rem;page-break-inside:avoid;font-size:.9rem}
 .ttd-sp{height:3.2rem}
-.pb-brk{page-break-before:always;margin-top:1.4rem;padding-top:1rem;border-top:1px dashed #CBD5E1}
+.pb-brk{page-break-before:always;margin-top:1.6rem;padding-top:1.2rem;border-top:2px dashed #94A3B8;position:relative}
+.pb-brk::before{content:'Halaman Baru (Lampiran)';position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#EFF6FF;color:#1E40AF;border:1px solid #93C5FD;font-size:.7rem;font-weight:700;padding:1px 10px;border-radius:99px}
+.doc-stage{position:relative;margin:0 auto}
+#pageGuides{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.pg-line{position:absolute;left:0;right:0;border-top:2px dashed #EF4444;display:flex;justify-content:flex-end;padding-right:10px}
+.pg-line span{transform:translateY(-50%);background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5;font-size:.7rem;font-weight:700;padding:1px 9px;border-radius:99px}
 .hist-item{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--ln);font-size:.84rem}
 .hist-item:last-child{border-bottom:0}
 #toast{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:.55rem 1.1rem;border-radius:99px;font-size:.88rem;z-index:50;display:none}
 @media print{
-  .noprint,.top,#toast{display:none!important}
+  .noprint,.top,#toast,#pageGuides,.pb-brk::before{display:none!important}
   body{background:#fff;font-size:10.5pt;line-height:1.4}
   .wrap{display:block;padding:0;max-width:none}
   .doc-wrap{border:0;box-shadow:none;padding:0;min-height:0}
@@ -295,7 +300,10 @@ table.rt{width:100%;border-collapse:collapse;margin:.45rem 0 .8rem;font-size:.85
         <button id="btnLkpd" class="b o" style="padding:.45rem .85rem;font-size:.84rem" onclick="makeLKPD()">Buat LKPD dari Modul Ini</button>
       </div>
     </div>
-    <div id="doc" class="doc-wrap"></div>
+    <div id="docStage" class="doc-stage">
+      <div id="doc" class="doc-wrap" oninput="drawGuides()"></div>
+      <div id="pageGuides" class="noprint"></div>
+    </div>
   </main>
 </div>
 <div id="toast"></div>
@@ -358,11 +366,28 @@ function updLogoPrev(){
   el('#prevProv').hidden=!lp;el('#phProv').hidden=!!lp;el('#delProv').hidden=!lp;if(lp)el('#prevProv').src=lp;
   el('#prevSek').hidden=!ls;el('#phSek').hidden=!!ls;el('#delSek').hidden=!ls;if(ls)el('#prevSek').src=ls;
 }
-function applyStyle(){
-  var d=el('#doc');
-  d.style.fontFamily=db.prn.font;
-  d.style.setProperty('--doc-ac',db.prn.clr);
+function paperDims(){
+  var p=db.prn,w=p.sz=='A4'?(p.or=='landscape'?297:210):(p.or=='landscape'?330:215),h=p.sz=='A4'?(p.or=='landscape'?210:297):(p.or=='landscape'?215:330);
+  return{w:w,h:h,pw:Math.max(80,w-p.ml-p.mr),ph:Math.max(80,h-p.mt-p.mb)};
 }
+function drawGuides(){
+  var d=el('#doc'),g=el('#pageGuides');if(!d||!g)return;
+  var dm=paperDims(),pxPerMm=3.7795,pageH=dm.ph*pxPerMm,total=d.scrollHeight,html='',pg=1;
+  for(var y=pageH;y<total-24;y+=pageH){
+    html+='<div class="pg-line" style="top:'+Math.round(y)+'px"><span>Batas Kertas '+esc(db.prn.sz)+' · Hal '+pg+' → '+(pg+1)+'</span></div>';
+    pg++;
+  }
+  g.innerHTML=html;
+}
+function applyStyle(){
+  var d=el('#doc'),st=el('#docStage'),p=db.prn,dm=paperDims();
+  d.style.fontFamily=p.font;
+  d.style.setProperty('--doc-ac',p.clr);
+  if(st)st.style.maxWidth=Math.round(dm.w*3.7795)+'px';
+  d.style.padding=p.mt+'mm '+p.mr+'mm '+p.mb+'mm '+p.ml+'mm';
+  setTimeout(drawGuides,60);
+}
+addEventListener('resize',drawGuides);
 function saveStyle(){
   db.prn.font=el('#dFont').value;db.prn.clr=el('#dClr').value;
   save();applyStyle();
@@ -375,7 +400,7 @@ function saveCfg(){
 }
 function savePrn(){
   db.prn=Object.assign({},db.prn,{sz:el('#pSz').value,or:el('#pOr').value,mt:+el('#pMt').value||0,mb:+el('#pMb').value||0,ml:+el('#pMl').value||0,mr:+el('#pMr').value||0});
-  save();
+  save();applyStyle();
 }
 function toggleEdit(){
   var d=el('#doc'),on=d.getAttribute('contenteditable')=='true';
@@ -659,6 +684,7 @@ function renderDoc(m){
     +'<div class="sub-h">3. Kegiatan Penutup (Berkesadaran)</div>'+li(m.pengalaman.penutup)
     +'<div class="sec-h">E. ASESMEN PEMBELAJARAN</div><table class="rt"><tr><th style="width:22%">Jenis Asesmen</th><th style="width:26%">Bentuk</th><th>Deskripsi</th></tr><tr><td><b>Asesmen Awal</b></td><td>'+esc(m.asesmen.awal.bentuk)+'</td><td>'+esc(m.asesmen.awal.deskripsi)+'</td></tr><tr><td><b>Asesmen Proses</b></td><td>'+esc(m.asesmen.proses.bentuk)+'</td><td>'+esc(m.asesmen.proses.deskripsi)+'</td></tr><tr><td><b>Asesmen Akhir</b></td><td>'+esc(m.asesmen.akhir.bentuk)+'</td><td>'+esc(m.asesmen.akhir.deskripsi)+'</td></tr></table>'
     +ttdSah+rubDim+rubKel+rubAntar+rubPres+soalFormHtml+remPengHtml;
+  setTimeout(drawGuides,60);
 }
 
 function updLkpdBar(){
@@ -726,6 +752,7 @@ function renderLKPD(L){
     +'<div class="sec-h">A. TUJUAN PEMBELAJARAN</div><p style="margin:.2rem 0">Setelah melakukan kegiatan pada LKPD ini, peserta didik diharapkan mampu:</p>'+li(L.tp)
     +'<div class="sec-h">PETUNJUK PENGERJAAN</div>'+li(L.petunjuk)
     +keg+ka;
+  setTimeout(drawGuides,60);
 }
 function renderHist(){
   var box=el('#histList');
