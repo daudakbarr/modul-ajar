@@ -966,31 +966,23 @@ function genAI(){
   var huruf=nop==5?'A-E':nop==4?'A-D':'A-C';
   var dims=getDims();if(!dims.length)dims=['Penalaran Kritis'];
 
-  var btn=el('#btnGen');btn.disabled=true;btn.textContent='Menyusun modul…';
-  var prompt='Buat Rencana Pembelajaran Mendalam (RPP Mendalam Kurikulum Merdeka) dalam Bahasa Indonesia berbentuk JSON VALID (tanpa markdown code fence) dengan spesifikasi:\n'
-    +'- Mata Pelajaran: '+mapel+'\n- Kelas: '+kelas+' · Fase: '+fase+'\n- Semester: '+smt+'\n- Materi Pokok: '+mat+'\n- Alokasi Waktu: '+waktu+'\n- Model Pembelajaran: '+model+'\n'
-    +'- Metode Pembelajaran: '+metode+' ('+(metode.indexOf('Mandiri')>=0?'kegiatan dilaksanakan secara eksplorasi mandiri/individu tanpa berkelompok':'kegiatan dilaksanakan secara kooperatif/berkelompok')+')\n'
-    +'- PENDEKATAN & PENANDAAN 3 PILAR PEMBELAJARAN MENDALAM: Pendekatan wajib menggunakan Pembelajaran Mendalam (Deep Learning). Ketiga pilar—Berkesadaran, Bermakna, dan Menggembirakan—WAJIB hadir dan DITANDAI JELAS di akhir langkah-langkah pembelajaran yang sesuai dalam tanda kurung seperti (Berkesadaran), (Bermakna), atau (Menggembirakan). Tidak harus semua pilar ada di setiap satu butir, tetapi ketiga pilar wajib muncul pada tahapan yang relevan.\n'
-+'- SUDUT PANDANG AKTIVITAS GURU (WAJIB): Seluruh langkah pada Kegiatan Awal, Kegiatan Inti (Memahami, Mengaplikasi, Merefleksi), dan Kegiatan Penutup WAJIB ditulis sebagai AKTIVITAS GURU/PENDIDIK (contoh: "Guru membagi...", "Guru memfasilitasi...", "Guru membimbing..."). DILARANG memulai kalimat dengan subjek siswa seperti "Peserta didik melakukan...", "Siswa mengamati...", atau "Murid berdiskusi...".\n'
-+'- KOLABORASI WAJIB SINTAKS MODEL & KEGIATAN INTI: Langkah-langkah model '+model+' ('+(LKPD_SYNTAX[model]||[]).join(' → ')+') TIDAK BOLEH HILANG! Setiap poin di Memahami, Mengaplikasi, dan Merefleksi WAJIB diawali label sintaks [Fase: Nama Fase Model] diikuti aktivitas guru yang detail (2–3 kalimat) dan diakhiri penanda pilar yang sesuai, contoh: "[Fase: Orientasi Masalah] Guru menyajikan fenomena... (Bermakna)". DILARANG menulis awalan huruf/angka seperti "a.", "(a)", atau "1.".\n'
-    +'- KEGIATAN AWAL (PENDAHULUAN) WAJIB LENGKAP MEMUAT 5 POIN: (a) Salam, doa, cek kehadiran & kesiapan; (b) Menyanyikan Lagu Indonesia Raya; (c) Guru menyapa murid dengan menanyakan kabar dan bersama-sama mendoakan murid yang tidak masuk karena sakit (nilai KSE: kesadaran sosial-empati); (d) Guru mengingatkan kembali tentang kesepakatan kelas dan merefleksikan ketercapaian kesepakatan kelas; (e) Guru memberikan apersepsi kontekstual dan menyampaikan tujuan pembelajaran.\n'
-+'- KEGIATAN PENUTUP WAJIB LENGKAP MEMUAT 5 POIN: (a) Guru bersama murid menyimpulkan materi pembelajaran secara bersama-sama; (b) Guru memberikan penguatan konsep dan meluruskan miskonsepsi; (c) Guru dan murid melakukan refleksi pengalaman belajar; (d) Pelaksanaan tes formatif individu; (e) Guru memberikan apresiasi, umpan balik, rencana tindak lanjut/materi berikutnya, serta menutup dengan doa dan salam (Berkesadaran).\n'
-    +(desc?'- Gambaran / Skenario Pembelajaran yang diinginkan guru: '+desc+'\n':'')
-    +(cp?'- Capaian Pembelajaran (CP) resmi dari guru (pertahankan dan jadikan dasar penyusunan TP): '+cp+'\n':'- Rumuskan Capaian Pembelajaran (CP) yang sesuai fase dan materi.\n')
-    +(tp?'- Tujuan Pembelajaran yang diminta guru: '+tp+'\n':'- Rumuskan 3-4 Tujuan Pembelajaran yang terukur.\n')
+  var btn=el('#btnGen');btn.disabled=true;btn.textContent='Tahap 1/2: Menyusun RPP…';
+  var prompt1='TAHAP 1 — RPP & PENGALAMAN BELAJAR. Buat kerangka Rencana Pembelajaran Mendalam (Kurikulum Merdeka) dalam Bahasa Indonesia berbentuk 1 objek JSON VALID (tanpa markdown code fence) dengan spesifikasi:\n'
+    +'- Mata Pelajaran: '+mapel+' | Kelas: '+kelas+' · Fase: '+fase+' | Semester: '+smt+' | Materi Pokok: '+mat+' | Alokasi Waktu: '+waktu+'\n'
+    +'- Model Pembelajaran: '+model+'\n'
+    +'- Metode Pembelajaran: '+metode+' ('+(isMandiri?'kegiatan dilaksanakan secara eksplorasi mandiri/individu tanpa berkelompok':'kegiatan dilaksanakan secara kooperatif/berkelompok')+')\n'
+    +'- PENDEKATAN & PENANDAAN 3 PILAR PEMBELAJARAN MENDALAM: Pendekatan wajib menggunakan Pembelajaran Mendalam (Deep Learning). Ketiga pilar—Berkesadaran, Bermakna, dan Menggembirakan—WAJIB hadir dan DITANDAI JELAS di akhir langkah-langkah yang sesuai dalam tanda kurung seperti (Berkesadaran), (Bermakna), atau (Menggembirakan).\n'
+    +'- SUDUT PANDANG AKTIVITAS GURU (WAJIB): Seluruh langkah pada Kegiatan Awal, Kegiatan Inti (Memahami, Mengaplikasi, Merefleksi), dan Kegiatan Penutup WAJIB ditulis sebagai AKTIVITAS GURU/PENDIDIK (contoh: "Guru membagi...", "Guru memfasilitasi...", "Guru membimbing..."). DILARANG memulai kalimat dengan subjek siswa seperti "Peserta didik melakukan...", "Siswa mengamati...", atau "Murid berdiskusi...".\n'
+    +'- KOLABORASI WAJIB SINTAKS MODEL & KEGIATAN INTI: Langkah-langkah model '+model+' ('+(LKPD_SYNTAX[model]||[]).join(' → ')+') TIDAK BOLEH HILANG! Setiap poin di Memahami, Mengaplikasi, dan Merefleksi WAJIB diawali label sintaks [Fase: Nama Fase Model] diikuti aktivitas guru yang detail (2–3 kalimat utuh) dan diakhiri penanda pilar yang sesuai, contoh: "[Fase: Orientasi Masalah] Guru menyajikan fenomena... (Bermakna)". DILARANG menulis awalan huruf/angka seperti "a.", "(a)", atau "1.".\n'
+    +'- KEGIATAN AWAL (PENDAHULUAN) WAJIB 5 POIN: (1) Salam, doa, cek kehadiran & kesiapan; (2) Menyanyikan Lagu Indonesia Raya; (3) Guru menyapa murid dengan menanyakan kabar dan bersama-sama mendoakan murid yang tidak masuk karena sakit (KSE: kesadaran sosial-empati); (4) Guru mengingatkan kembali tentang kesepakatan kelas dan merefleksikan ketercapaiannya; (5) Guru memberikan apersepsi kontekstual dan menyampaikan tujuan pembelajaran.\n'
+    +'- KEGIATAN PENUTUP WAJIB 5 POIN: (1) Guru bersama murid menyimpulkan materi pembelajaran bersama-sama; (2) Guru memberikan penguatan konsep dan meluruskan miskonsepsi; (3) Guru dan murid melakukan refleksi pengalaman belajar; (4) Guru melaksanakan tes formatif individu; (5) Guru memberikan apresiasi, umpan balik, tindak lanjut materi berikutnya, serta menutup dengan doa dan salam (Berkesadaran).\n'
+    +(desc?'- Skenario Pembelajaran guru: '+desc+'\n':'')
+    +(cp?'- Capaian Pembelajaran (CP) resmi dari guru (pertahankan dan jadikan dasar TP): '+cp+'\n':'- Rumuskan Capaian Pembelajaran (CP) sesuai fase dan materi.\n')
+    +(tp?'- Tujuan Pembelajaran yang diminta guru: '+tp+'\n':'- Rumuskan 3-4 Tujuan Pembelajaran yang terukur dengan KKO yang jelas.\n')
     +'- Dimensi Profil Lulusan: '+dims.join(', ')+'\n'
-    +'- Asesmen Awal (Tes Diagnostik): '+(jd=='Tanya Jawab Lisan'?'Tanya jawab lisan tanpa soal tertulis (array soal [])':nd+' soal diagnostik prasyarat jenis '+jd+(jd.indexOf('Pilihan')>=0?' dengan '+nop+' pilihan ('+huruf+')':''))+'\n'
-    +'- Asesmen Akhir: '+nf+' soal jenis '+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jf=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
-    +'- Remedial: '+nr+' soal jenis '+jr+(jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jr=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
-    +'- Pengayaan: '+np+' soal jenis '+jpeng+(jpeng.indexOf('Pilihan')>=0||jpeng.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jpeng=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
-+((jd=='PG Kompleks'||jf=='PG Kompleks'||jr=='PG Kompleks'||jpeng=='PG Kompleks')?'- ATURAN WAJIB PG KOMPLEKS: Untuk setiap jenis soal PG Kompleks, DILARANG membuat hanya 1 jawaban benar! Setiap soal PG Kompleks WAJIB memiliki 2 atau 3 jawaban yang benar sekaligus (misalnya kunci: "A, C" atau "B, D, E") dan cantumkan keterangan "(Pilih lebih dari satu jawaban benar)" pada akhir pertanyaan.\n':'')
-+(withLkpd?'- INTEGRASI LKPD DALAM MODUL (WAJIB): Pembelajaran ini menggunakan LKPD terstruktur. Cantumkan secara eksplisit penggunaan LKPD pada Pemanfaatan Media/Digital, Asesmen Proses, serta pada langkah guru di Kegiatan Inti (Memahami: guru membagikan LKPD dan mengarahkan pengamatan Kegiatan 1; Mengaplikasi: guru membimbing pengisian tabel/analisis Kegiatan 2-3 LKPD; Merefleksi: guru memandu penyusunan simpulan LKPD).\n':'- Pembelajaran ini fokus sebagai Modul Ajar saja tanpa mewajibkan lampiran LKPD khusus di langkah inti.\n')
-+'ATURAN KATA KERJA OPERASIONAL (KKO) & TAKSONOMI SOLO UNTUK SOAL:\n'
-+'- Analisis KKO pada Tujuan Pembelajaran (TP) dan sesuaikan soal dengan level Taksonomi SOLO: Unistruktural (mengidentifikasi/menyebutkan satu konsep), Multistruktural (menjelaskan/menerapkan beberapa unsur), Relasional (menganalisis hubungan/membandingkan/menyimpulkan/memecahkan masalah kontekstual), dan Abstrak Meluas/Extended Abstract (mengevaluasi/merancang/menggeneralisasi ke situasi baru).\n'
-+'- Tes Formatif (Asesmen Akhir): wajib sesuai level KKO pada TP dan setiap soal harus memakai konteks/stimulus nyata (cerita, data, atau kasus), bukan pertanyaan hafalan pendek.\n'
-+'- Soal Remedial: fokus level Unistruktural–Multistruktural (penguatan dasar bertahap menuju TP).\n'
-+'- Soal Pengayaan: fokus level Relasional–Abstrak Meluas (HOTS & transfer konsep ke konteks baru).\n\n'
-    +'PENTING: Gunakan simbol matematika/kimia Unicode yang rapi (seperti x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×) dan JANGAN gunakan sintaks LaTeX seperti $...$ atau \\\\frac.\n\nStruktur JSON wajib persis seperti skema berikut:\n'
+    +(withLkpd?'- INTEGRASI LKPD DALAM MODUL (WAJIB): Cantumkan secara eksplisit penggunaan LKPD pada Pemanfaatan Digital serta langkah guru di Kegiatan Inti (Memahami: membagikan LKPD Kegiatan 1; Mengaplikasi: membimbing pengisian tabel/analisis Kegiatan 2–3 LKPD; Merefleksi: memandu simpulan LKPD).\n':'- Fokus sebagai Modul Ajar saja tanpa mewajibkan lampiran LKPD khusus di langkah inti.\n')
+    +'PENTING: Gunakan simbol Unicode rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×), JANGAN gunakan LaTeX $...$.\n'
+    +'Skema JSON wajib (Tahap 1 fokus RPP, belum perlu membuat soal):\n'
     +'{"identitas_murid":{"pengetahuan_awal":"...","minat":"...","latar_belakang":"...","kebutuhan_belajar":"..."},'
     +'"identitas_materi":{"konseptual":"...","prosedural":"...","nilai_karakter":"...","relevansi":"...","kesulitan":"...","struktur":["..."]},'
     +'"dimensi":[{"nama":"...","keterkaitan":"...","sub_elemen":"...","indikator":["..."]}],'
@@ -998,12 +990,37 @@ function genAI(){
     +'"pedagogis":{"pendekatan":"Pembelajaran Mendalam (Deep Learning — Berkesadaran, Bermakna, Menggembirakan)","model":"...","strategi":"...","metode":"..."},'
     +'"kemitraan":"...","lingkungan":{"fisik":"...","virtual":"...","budaya":"..."},'
     +'"digital":["..."],'
-    +'"pengalaman":{"awal":["..."],"memahami":["..."],"mengaplikasi":["..."],"merefleksi":["..."],"penutup":["..."]},'
-    +'"asesmen":{"awal":{"bentuk":"...","deskripsi":"...","kegiatan":["..."],"soal":[{"tanya":"...","opsi":["..."],"kunci":"..."}]},"proses":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"akhir":{"bentuk":"Tes tertulis individu ('+jf+')","deskripsi":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ...","E. ..."],"kunci":"A","solo":"Unistruktural/Multistruktural/Relasional/Abstrak Meluas","indikator":"Indikator soal sesuai TP"}]}},'
-    +'"remedial":{"kegiatan":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ..."],"kunci":"A"}]},'
-    +'"pengayaan":{"kegiatan":"...","soal":[{"tanya":"...","opsi":[],"kunci":"..."}]}}';
+    +'"pengalaman":{"awal":["..."],"memahami":["..."],"mengaplikasi":["..."],"merefleksi":["..."],"penutup":["..."]}}';
 
-  callGeminiJSON(prompt,1).then(function(m){
+  callGeminiJSON(prompt1,2).then(function(m){
+    btn.textContent='Tahap 2/2: Menyusun Soal & SOLO…';
+    var tpsList=arr(m.tp).join('; ')||tp||mat;
+    var strukList=arr(m.identitas_materi&&m.identitas_materi.struktur).join('; ')||mat;
+    var prompt2='TAHAP 2 — ASESMEN & SOAL BERBASIS TAKSONOMI SOLO. Susun bagian asesmen, remedial, dan pengayaan dalam Bahasa Indonesia berbentuk 1 objek JSON VALID (tanpa markdown code fence) untuk modul berikut:\n'
+      +'- Mata Pelajaran: '+mapel+' | Kelas: '+kelas+' (Fase '+fase+') | Materi Pokok: '+mat+'\n'
+      +'- Tujuan Pembelajaran (TP) acuan KKO: '+tpsList+'\n'
+      +'- Sub-materi: '+strukList+'\n'
+      +(withLkpd?'- Catatan Asesmen Proses: sertakan penilaian hasil pengisian LKPD.\n':'')
+      +'SPESIFIKASI JUMLAH & JENIS SOAL (WAJIB PERSIS):\n'
+      +'- Asesmen Awal (Tes Diagnostik): '+(jd=='Tanya Jawab Lisan'?'Tanya jawab lisan tanpa soal tertulis (array soal [])':nd+' soal diagnostik prasyarat jenis '+jd+(jd.indexOf('Pilihan')>=0?' dengan '+nop+' pilihan ('+huruf+')':''))+'\n'
+      +'- Asesmen Akhir (Tes Formatif): '+nf+' soal jenis '+jf+(jf.indexOf('Pilihan')>=0||jf.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jf=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
+      +'- Remedial: '+nr+' soal jenis '+jr+(jr.indexOf('Pilihan')>=0||jr.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jr=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
+      +'- Pengayaan: '+np+' soal jenis '+jpeng+(jpeng.indexOf('Pilihan')>=0||jpeng.indexOf('PG')>=0?' dengan '+nop+' pilihan jawaban ('+huruf+')':jpeng=='Benar - Salah'?' dengan opsi ["Benar","Salah"]':' (opsi kosong [])')+'\n'
+      +((jd=='PG Kompleks'||jf=='PG Kompleks'||jr=='PG Kompleks'||jpeng=='PG Kompleks')?'- ATURAN WAJIB PG KOMPLEKS: Setiap soal PG Kompleks WAJIB memiliki 2 atau 3 jawaban yang benar sekaligus (misalnya kunci: "A, C" atau "B, D, E")—DILARANG hanya 1 jawaban benar! Cantumkan "(Pilih lebih dari satu jawaban benar)" di akhir pertanyaan.\n':'')
+      +'ATURAN KKO & TAKSONOMI SOLO:\n'
+      +'- Analisis KKO pada TP di atas: Unistruktural, Multistruktural, Relasional, Abstrak Meluas.\n'
+      +'- Setiap soal Formatif wajib memakai konteks/stimulus nyata (cerita, data, atau kasus), mengisi field "solo" dan "indikator" yang sesuai KKO TP.\n'
+      +'- Remedial: fokus Unistruktural–Multistruktural. Pengayaan: fokus Relasional–Abstrak Meluas (HOTS).\n'
+      +'- Gunakan simbol Unicode rapi (x², H₂O, →, ⇌, °, ±, √, ≤, ≥, ×), JANGAN gunakan LaTeX $...$.\n'
+      +'Skema JSON wajib:\n'
+      +'{"asesmen":{"awal":{"bentuk":"...","deskripsi":"...","kegiatan":["..."],"soal":[{"tanya":"...","opsi":["..."],"kunci":"..."}]},"proses":{"bentuk":"...","deskripsi":"...","kegiatan":["..."]},"akhir":{"bentuk":"Tes tertulis individu ('+jf+')","deskripsi":"...","soal":[{"tanya":"...","opsi":["A. ...","B. ...","C. ...","D. ...","E. ..."],"kunci":"A","solo":"Relasional","indikator":"Indikator sesuai TP"}]}},'
+      +'"remedial":{"kegiatan":"...","soal":[{"tanya":"...","opsi":["A. ..."],"kunci":"A"}]},'
+      +'"pengayaan":{"kegiatan":"...","soal":[{"tanya":"...","opsi":[],"kunci":"..."}]}}';
+    return callGeminiJSON(prompt2,2).then(function(a){
+      m.asesmen=a.asesmen||{};m.remedial=a.remedial||{};m.pengayaan=a.pengayaan||{};
+      return m;
+    });
+  }).then(function(m){
     btn.disabled=false;btn.textContent='Generate dengan AI';
     var aiDims=Array.isArray(m.dimensi)?m.dimensi:[];
     m.dimensi=dims.map(function(dn){
