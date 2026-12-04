@@ -911,7 +911,7 @@ function callGeminiJSON(prompt,tries,temp,mdlIdx){
   if(tries==null)tries=2;
   if(temp==null)temp=0.45;
   if(mdlIdx==null)mdlIdx=0;
-  var mdls=['gemini-3.5-flash-lite','gemini-2.5-flash-lite','gemini-2.5-flash'];
+  var mdls=['gemini-3.5-flash-lite'];
   var mdl=mdls[mdlIdx]||mdls[0];
   var waitMs=function(ms){return new Promise(function(res){setTimeout(res,ms)})};
   return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent?key='+encodeURIComponent(db.cfg.key),{
